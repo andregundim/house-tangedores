@@ -1,0 +1,1566 @@
+{
+  "createdAt": "2026-11-18T19:16:58.400Z",
+  "instrument": "Violão de aço",
+  "format": "WAV PCM 16-bit estéreo",
+  "sampleRate": 32000,
+  "chords": {
+    "A": {
+      "file": "violao-aco/001-A.wav",
+      "frets": [
+        -1,
+        0,
+        2,
+        2,
+        2,
+        0
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "A/C#": {
+      "file": "violao-aco/002-A_sobre_Cs.wav",
+      "frets": [
+        -1,
+        4,
+        2,
+        2,
+        5,
+        5
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "A/E": {
+      "file": "violao-aco/003-A_sobre_E.wav",
+      "frets": [
+        -1,
+        0,
+        2,
+        2,
+        2,
+        0
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "root",
+        "open",
+        "open"
+      ]
+    },
+    "A#": {
+      "file": "violao-aco/004-As.wav",
+      "frets": [
+        -1,
+        1,
+        3,
+        3,
+        3,
+        1
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "A#7": {
+      "file": "violao-aco/005-As7.wav",
+      "frets": [
+        -1,
+        1,
+        3,
+        1,
+        3,
+        1
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "A#9": {
+      "file": "violao-aco/006-As9.wav",
+      "frets": [
+        -1,
+        1,
+        3,
+        1,
+        3,
+        3
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "A#m": {
+      "file": "violao-aco/007-Asm.wav",
+      "frets": [
+        -1,
+        1,
+        3,
+        3,
+        2,
+        1
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "A#m7": {
+      "file": "violao-aco/008-Asm7.wav",
+      "frets": [
+        -1,
+        1,
+        3,
+        1,
+        2,
+        1
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "A#m9": {
+      "file": "violao-aco/009-Asm9.wav",
+      "frets": [
+        -1,
+        1,
+        3,
+        1,
+        2,
+        3
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "A7": {
+      "file": "violao-aco/010-A7.wav",
+      "frets": [
+        -1,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "A9": {
+      "file": "violao-aco/011-A9.wav",
+      "frets": [
+        -1,
+        0,
+        2,
+        0,
+        2,
+        2
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Am": {
+      "file": "violao-aco/012-Am.wav",
+      "frets": [
+        -1,
+        0,
+        2,
+        2,
+        1,
+        0
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Am7": {
+      "file": "violao-aco/013-Am7.wav",
+      "frets": [
+        -1,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Am9": {
+      "file": "violao-aco/014-Am9.wav",
+      "frets": [
+        -1,
+        0,
+        2,
+        0,
+        1,
+        2
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "B": {
+      "file": "violao-aco/015-B.wav",
+      "frets": [
+        -1,
+        2,
+        4,
+        4,
+        4,
+        2
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "B7": {
+      "file": "violao-aco/016-B7.wav",
+      "frets": [
+        -1,
+        2,
+        4,
+        2,
+        4,
+        2
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "B9": {
+      "file": "violao-aco/017-B9.wav",
+      "frets": [
+        -1,
+        2,
+        4,
+        2,
+        4,
+        4
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Bm": {
+      "file": "violao-aco/018-Bm.wav",
+      "frets": [
+        -1,
+        2,
+        4,
+        4,
+        3,
+        2
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Bm7": {
+      "file": "violao-aco/019-Bm7.wav",
+      "frets": [
+        -1,
+        2,
+        4,
+        2,
+        3,
+        2
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Bm9": {
+      "file": "violao-aco/020-Bm9.wav",
+      "frets": [
+        -1,
+        2,
+        4,
+        2,
+        3,
+        4
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "C": {
+      "file": "violao-aco/021-C.wav",
+      "frets": [
+        -1,
+        3,
+        2,
+        0,
+        1,
+        0
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "C/E": {
+      "file": "violao-aco/022-C_sobre_E.wav",
+      "frets": [
+        -1,
+        3,
+        2,
+        0,
+        1,
+        0
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "root",
+        "open"
+      ]
+    },
+    "C/G": {
+      "file": "violao-aco/023-C_sobre_G.wav",
+      "frets": [
+        3,
+        3,
+        2,
+        0,
+        1,
+        0
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "mute"
+      ]
+    },
+    "C#": {
+      "file": "violao-aco/024-Cs.wav",
+      "frets": [
+        -1,
+        4,
+        6,
+        6,
+        6,
+        4
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "C#7": {
+      "file": "violao-aco/025-Cs7.wav",
+      "frets": [
+        -1,
+        4,
+        6,
+        4,
+        6,
+        4
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "C#9": {
+      "file": "violao-aco/026-Cs9.wav",
+      "frets": [
+        -1,
+        4,
+        6,
+        4,
+        6,
+        6
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "C#m": {
+      "file": "violao-aco/027-Csm.wav",
+      "frets": [
+        -1,
+        4,
+        6,
+        6,
+        5,
+        4
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "C#m7": {
+      "file": "violao-aco/028-Csm7.wav",
+      "frets": [
+        -1,
+        4,
+        6,
+        4,
+        5,
+        4
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "C#m9": {
+      "file": "violao-aco/029-Csm9.wav",
+      "frets": [
+        -1,
+        4,
+        6,
+        4,
+        5,
+        6
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "C#maj7": {
+      "file": "violao-aco/030-Csmaj7.wav",
+      "frets": [
+        -1,
+        4,
+        6,
+        5,
+        6,
+        4
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "C7": {
+      "file": "violao-aco/031-C7.wav",
+      "frets": [
+        -1,
+        3,
+        2,
+        3,
+        1,
+        0
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "C9": {
+      "file": "violao-aco/032-C9.wav",
+      "frets": [
+        -1,
+        3,
+        5,
+        3,
+        5,
+        5
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Cm": {
+      "file": "violao-aco/033-Cm.wav",
+      "frets": [
+        -1,
+        3,
+        5,
+        5,
+        4,
+        3
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Cm7": {
+      "file": "violao-aco/034-Cm7.wav",
+      "frets": [
+        -1,
+        3,
+        5,
+        3,
+        4,
+        3
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Cm9": {
+      "file": "violao-aco/035-Cm9.wav",
+      "frets": [
+        -1,
+        3,
+        5,
+        3,
+        4,
+        5
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Cmaj7": {
+      "file": "violao-aco/036-Cmaj7.wav",
+      "frets": [
+        -1,
+        3,
+        5,
+        4,
+        5,
+        3
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "D": {
+      "file": "violao-aco/037-D.wav",
+      "frets": [
+        -1,
+        -1,
+        0,
+        2,
+        3,
+        2
+      ],
+      "markers": [
+        "mute",
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "D/A": {
+      "file": "violao-aco/038-D_sobre_A.wav",
+      "frets": [
+        -1,
+        -1,
+        4,
+        2,
+        3,
+        0
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "mute"
+      ]
+    },
+    "D/F#": {
+      "file": "violao-aco/039-D_sobre_Fs.wav",
+      "frets": [
+        2,
+        -1,
+        0,
+        2,
+        3,
+        0
+      ],
+      "markers": [
+        "root",
+        "mute",
+        "open",
+        "open",
+        "open",
+        "mute"
+      ]
+    },
+    "D#": {
+      "file": "violao-aco/040-Ds.wav",
+      "frets": [
+        -1,
+        0,
+        1,
+        3,
+        4,
+        3
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "root",
+        "open",
+        "open"
+      ]
+    },
+    "D#7": {
+      "file": "violao-aco/041-Ds7.wav",
+      "frets": [
+        -1,
+        6,
+        8,
+        6,
+        8,
+        6
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "D#9": {
+      "file": "violao-aco/042-Ds9.wav",
+      "frets": [
+        -1,
+        6,
+        8,
+        6,
+        8,
+        8
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "D#m": {
+      "file": "violao-aco/043-Dsm.wav",
+      "frets": [
+        -1,
+        6,
+        8,
+        8,
+        7,
+        6
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "root",
+        "open",
+        "open"
+      ]
+    },
+    "D#m7": {
+      "file": "violao-aco/044-Dsm7.wav",
+      "frets": [
+        -1,
+        6,
+        8,
+        6,
+        7,
+        6
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "D#m9": {
+      "file": "violao-aco/045-Dsm9.wav",
+      "frets": [
+        -1,
+        6,
+        8,
+        6,
+        7,
+        8
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "D7": {
+      "file": "violao-aco/046-D7.wav",
+      "frets": [
+        -1,
+        0,
+        7,
+        2,
+        1,
+        2
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "D9": {
+      "file": "violao-aco/047-D9.wav",
+      "frets": [
+        -1,
+        0,
+        7,
+        2,
+        3,
+        7
+      ],
+      "markers": [
+        "mute",
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Dm": {
+      "file": "violao-aco/048-Dm.wav",
+      "frets": [
+        -1,
+        -1,
+        0,
+        2,
+        3,
+        1
+      ],
+      "markers": [
+        "mute",
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Dm7": {
+      "file": "violao-aco/049-Dm7.wav",
+      "frets": [
+        -1,
+        5,
+        3,
+        5,
+        6,
+        3
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Dm9": {
+      "file": "violao-aco/050-Dm9.wav",
+      "frets": [
+        -1,
+        5,
+        7,
+        5,
+        6,
+        7
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "E": {
+      "file": "violao-aco/051-E.wav",
+      "frets": [
+        0,
+        2,
+        2,
+        1,
+        0,
+        0
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "E/G#": {
+      "file": "violao-aco/052-E_sobre_Gs.wav",
+      "frets": [
+        4,
+        0,
+        2,
+        4,
+        5,
+        0
+      ],
+      "markers": [
+        "root",
+        "mute",
+        "open",
+        "open",
+        "open",
+        "mute"
+      ]
+    },
+    "E7": {
+      "file": "violao-aco/053-E7.wav",
+      "frets": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        0
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "E9": {
+      "file": "violao-aco/054-E9.wav",
+      "frets": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Em": {
+      "file": "violao-aco/055-Em.wav",
+      "frets": [
+        0,
+        2,
+        2,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Em7": {
+      "file": "violao-aco/056-Em7.wav",
+      "frets": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "root"
+      ]
+    },
+    "Em9": {
+      "file": "violao-aco/057-Em9.wav",
+      "frets": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        2
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "F": {
+      "file": "violao-aco/058-F.wav",
+      "frets": [
+        1,
+        3,
+        3,
+        2,
+        1,
+        1
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "F#": {
+      "file": "violao-aco/059-Fs.wav",
+      "frets": [
+        2,
+        4,
+        4,
+        3,
+        2,
+        2
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "F#7": {
+      "file": "violao-aco/060-Fs7.wav",
+      "frets": [
+        2,
+        4,
+        2,
+        3,
+        2,
+        2
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "root"
+      ]
+    },
+    "F#9": {
+      "file": "violao-aco/061-Fs9.wav",
+      "frets": [
+        2,
+        4,
+        2,
+        3,
+        2,
+        4
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "F#m": {
+      "file": "violao-aco/062-Fsm.wav",
+      "frets": [
+        2,
+        4,
+        4,
+        2,
+        2,
+        2
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "F#m7": {
+      "file": "violao-aco/063-Fsm7.wav",
+      "frets": [
+        2,
+        4,
+        2,
+        2,
+        2,
+        2
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "root"
+      ]
+    },
+    "F#m9": {
+      "file": "violao-aco/064-Fsm9.wav",
+      "frets": [
+        2,
+        4,
+        2,
+        2,
+        2,
+        4
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "F7": {
+      "file": "violao-aco/065-F7.wav",
+      "frets": [
+        1,
+        3,
+        1,
+        2,
+        1,
+        1
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "F9": {
+      "file": "violao-aco/066-F9.wav",
+      "frets": [
+        1,
+        3,
+        1,
+        2,
+        1,
+        3
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Fm": {
+      "file": "violao-aco/067-Fm.wav",
+      "frets": [
+        1,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Fm7": {
+      "file": "violao-aco/068-Fm7.wav",
+      "frets": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "root"
+      ]
+    },
+    "Fm9": {
+      "file": "violao-aco/069-Fm9.wav",
+      "frets": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        3
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "G": {
+      "file": "violao-aco/070-G.wav",
+      "frets": [
+        3,
+        2,
+        0,
+        0,
+        3,
+        3
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "G/B": {
+      "file": "violao-aco/071-G_sobre_B.wav",
+      "frets": [
+        0,
+        2,
+        0,
+        2,
+        3,
+        3
+      ],
+      "markers": [
+        "mute",
+        "root",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "G#": {
+      "file": "violao-aco/072-Gs.wav",
+      "frets": [
+        4,
+        6,
+        6,
+        5,
+        4,
+        4
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "G#7": {
+      "file": "violao-aco/073-Gs7.wav",
+      "frets": [
+        4,
+        6,
+        4,
+        5,
+        4,
+        4
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "G#9": {
+      "file": "violao-aco/074-Gs9.wav",
+      "frets": [
+        4,
+        6,
+        4,
+        5,
+        4,
+        6
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "G#m": {
+      "file": "violao-aco/075-Gsm.wav",
+      "frets": [
+        4,
+        6,
+        6,
+        4,
+        4,
+        4
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "G#m7": {
+      "file": "violao-aco/076-Gsm7.wav",
+      "frets": [
+        4,
+        6,
+        4,
+        4,
+        4,
+        4
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "root"
+      ]
+    },
+    "G#m9": {
+      "file": "violao-aco/077-Gsm9.wav",
+      "frets": [
+        4,
+        6,
+        4,
+        4,
+        4,
+        6
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "G7": {
+      "file": "violao-aco/078-G7.wav",
+      "frets": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "markers": [
+        "root",
+        "mute",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "G9": {
+      "file": "violao-aco/079-G9.wav",
+      "frets": [
+        3,
+        5,
+        3,
+        4,
+        3,
+        5
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Gm": {
+      "file": "violao-aco/080-Gm.wav",
+      "frets": [
+        3,
+        5,
+        5,
+        3,
+        3,
+        3
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    },
+    "Gm7": {
+      "file": "violao-aco/081-Gm7.wav",
+      "frets": [
+        3,
+        5,
+        3,
+        3,
+        3,
+        3
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "root"
+      ]
+    },
+    "Gm9": {
+      "file": "violao-aco/082-Gm9.wav",
+      "frets": [
+        3,
+        5,
+        3,
+        3,
+        3,
+        5
+      ],
+      "markers": [
+        "root",
+        "open",
+        "open",
+        "open",
+        "open",
+        "open"
+      ]
+    }
+  }
+}

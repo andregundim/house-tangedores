@@ -1,0 +1,24 @@
+HOUSE TANGEDORES - INSTALADOR PARA WINDOWS
+
+1. Copie o arquivo HOUSE-Tangedores-Instalador.exe para o outro computador.
+2. Clique duas vezes no instalador.
+3. Confirme a solicitação do Controle de Conta do Windows.
+4. O aplicativo será instalado em C:\ProgramData\HOUSE-Tangedores.
+5. Um atalho chamado HOUSE Tangedores será criado na Área de Trabalho.
+6. Ao abrir o atalho, o servidor inicia e o aplicativo abre no navegador.
+
+O instalador inclui o Node.js e os componentes do aplicativo. Não é necessário
+instalar Node.js ou executar comandos no PowerShell.
+
+REDE LOCAL
+O instalador libera a porta 4174 para redes Privadas e mostra o endereço que
+deve ser aberto nos celulares e computadores da mesma rede.
+
+ATUALIZAÇÕES
+Executar uma versão nova do instalador mantém a pasta .data existente. Assim,
+músicas, usuários, escalas, acordes, fotos e áudios permanecem preservados.
+
+SEGURANÇA
+Como este instalador não possui assinatura digital comercial, o Windows pode
+mostrar o aviso "O Windows protegeu o computador". Confirme somente se o arquivo
+foi recebido diretamente do responsável pelo aplicativo.
