@@ -1,50 +1,53 @@
 # Publicar o HOUSE Tangedores
 
-Este pacote contém o código-fonte, a versão compilada do site e os dados atuais do aplicativo.
+O app roda na **Vercel** (site e API) com os dados no **Supabase** (Postgres) e os
+arquivos enviados (fotos, áudios, mídias das aulas) no **Vercel Blob**.
+Endereço planejado: `tangedores.housesuacasa.com.br`.
 
-## Requisitos do servidor
+## Como está organizado
 
-- Node.js 20 ou mais recente.
-- Um serviço com armazenamento persistente para a pasta `.data`.
-- Um domínio apontado para o servidor.
-- HTTPS habilitado pelo painel da hospedagem ou por um proxy reverso.
+| Parte | Onde fica |
+|---|---|
+| Site compilado (`dist/`) | CDN da Vercel |
+| API (`server.mjs`, via `api/index.mjs`) | Função da Vercel em São Paulo (`gru1`) |
+| Músicas, usuários, cultos, aulas, histórico, sessões | Supabase, projeto `house-tangedores` (`sa-east-1`) |
+| Fotos, áudios e mídias das aulas | Vercel Blob `house-tangedores-midia` (`gru1`) |
 
-Hospedagens exclusivamente estáticas não são suficientes, porque cadastro, login, músicas, eventos, solicitações, histórico e arquivos dependem do servidor Node.js.
+As tabelas estão em `supabase/schema.sql`. O app acessa o banco com o usuário
+próprio `house_app`; a API pública do Supabase não expõe nenhuma tabela.
 
-## Instalação
+## Variáveis de ambiente (Vercel)
 
-1. Envie todo o conteúdo deste pacote ao servidor.
-2. No terminal da hospedagem, entre na pasta do projeto.
-3. Execute `npm ci`.
-4. Execute `npm run build` caso a hospedagem faça uma nova compilação. A pasta `dist` já acompanha este pacote.
-5. Inicie com `npm start`.
+- `DATABASE_URL`: conexão do usuário `house_app` pelo pooler do Supabase (porta 6543).
+- `BLOB_READ_WRITE_TOKEN`: criada automaticamente ao conectar o Blob ao projeto.
+- `PG_POOL_MAX`: conexões por instância (padrão 3).
+- `MIGRATION_TOKEN`: só durante a migração inicial. **Remova depois** para desativar `/api/admin/migrate`.
 
-O servidor usa a porta informada pela variável `PORT`. Quando ela não existe, usa a porta `4174`. O endereço de escuta pode ser definido por `HOST`; o padrão já é `0.0.0.0`.
+## Atualizar o app
 
-## Configuração recomendada
+Cada `git push` na branch `main` publica uma nova versão automaticamente.
+Os dados não são afetados por novas versões.
 
-- Comando de instalação: `npm ci`
-- Comando de construção: `npm run build`
-- Comando de inicialização: `npm start`
-- Versão do Node.js: 20 ou superior
-- Pasta persistente: `.data`
-- Verificação de funcionamento: `/api/health`
+## Rodar no computador
 
-## Domínio e HTTPS
+```bash
+npm ci
+DATABASE_URL=postgres://... PGSSL=disable npm start   # usa um Postgres local
+```
 
-No painel do domínio, crie o apontamento solicitado pela hospedagem. Depois associe o domínio ao serviço Node.js e habilite o certificado HTTPS. O aplicativo já confia no proxy da hospedagem e serve todas as páginas pelo mesmo servidor.
+Sem `BLOB_READ_WRITE_TOKEN`, os arquivos enviados ficam em `.data/` (ou em `LOCAL_MEDIA_DIR`).
+Para criar as tabelas num Postgres novo, rode `supabase/schema.sql`.
 
-## Dados e atualizações futuras
+## Migração dos dados antigos (.data)
 
-Todos os dados editáveis ficam em `.data`. Antes de qualquer atualização, faça uma cópia dessa pasta. Para atualizar o sistema sem perder o acervo:
+```bash
+MIGRATION_URL=https://<app>/api/admin/migrate MIGRATION_TOKEN=... node scripts/migrate-data.mjs caminho/da/.data
+```
 
-1. Preserve a pasta `.data` que está no servidor.
-2. Substitua os arquivos do aplicativo pela nova versão.
-3. Execute `npm ci` e `npm run build` novamente.
-4. Reinicie o serviço.
+O script copia músicas, usuários (com as senhas protegidas como estavam), cultos,
+aulas, histórico, acordes e arquivos, mantendo os mesmos endereços `/media/...`.
 
-Não publique a pasta `.data` em repositórios públicos. Ela contém informações privadas da igreja e credenciais armazenadas de forma protegida.
+## Backup
 
-## Primeiro acesso após a migração
-
-As sessões temporárias não acompanham o pacote de publicação. Isso não apaga contas nem cargos; cada usuário apenas precisará entrar novamente.
+O Supabase gratuito não faz backup automático. Faça cópias periódicas pelo painel
+(Database → Backups → exportar) ou com `pg_dump` usando a `DATABASE_URL`.
