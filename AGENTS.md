@@ -45,15 +45,21 @@ celular durante ensaios e cultos, então **estabilidade vem antes de novidade**.
 7. Respeite as permissões existentes: `requireMember`, `requireSongEditor`,
    `requireAdmin`. Toda rota nova que lê ou altera dados precisa de uma delas.
 
-## Identidade visual
+## Identidade visual (manual da marca HOUSE)
 
-- Cores da HOUSE: grafite `#2a2a2a`, branco e azul-ardósia (`#30343d` → `#0c0f16`).
-  **Não reintroduza verde-água/turquesa.** Laranja é reservado para cifras, ensaio
-  e avisos; vermelho para excluir e erros.
-- Logo: `public/brand/house-logo-*.png` (logo oficial da HOUSE) e o lettering
-  `public/brand/tangedores-*.svg`, gerado por `scripts/gerar-lettering-tangedores.py`.
+- Cores oficiais: cinza-escuro `#262626`, branco, azul `#0061b2`, turquesa
+  `#4bc0ca` e verde-água claro `#c7e5e3` (usado sobre o azul). O azul é a cor de
+  destaque do app (botões, links, títulos de marca); a barra superior é cinza-escuro.
+  Laranja é reservado para cifras, ensaio e avisos; vermelho para excluir e erros.
+- Logo oficial em vetor: `public/brand/house-logo-{dark,white,blue}.svg`. Ícones do
+  app: `public/brand/house-icon-*.png`. Não redesenhe nem distorça o logo.
+- "TANGEDORES" usa a fonte **Bodrum** (fonte de títulos do manual), convertida em
+  desenho: `public/brand/tangedores-{dark,white}.svg`. A fonte em si não está no
+  repositório; não a inclua sem confirmar a licença.
 - Os estilos ativos ficam no fim de `src/theme-2026.css` (as regras mais abaixo
   vencem as de cima). Prefira acrescentar regras no fim a editar regras antigas.
+  As variáveis `--house-gray`, `--house-blue`, `--house-turquoise` e `--house-mint`
+  estão definidas lá.
 
 ## Como trabalhar
 

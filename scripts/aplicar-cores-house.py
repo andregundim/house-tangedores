@@ -1,10 +1,11 @@
 """Converte a paleta verde-água antiga para as cores da HOUSE.
 
-O logo da HOUSE é grafite (#2a2a2a) e branco sobre um fundo azul-ardósia
-(#30343d → #0c0f16). Este script troca toda cor da família verde/verde-água
-(matiz 140°–200°) por um tom ardósia/grafite com a MESMA claridade, para manter
+Paleta oficial (manual da marca HOUSE): cinza-escuro #262626, branco,
+azul #0061b2, turquesa #4bc0ca e verde-água claro #c7e5e3.
+Este script troca toda cor da família verde-água antiga do site (matiz
+140°–200°) por um tom do AZUL HOUSE com claridade equivalente, para manter
 contraste e leitura. Cores funcionais (laranja de aviso, vermelho de erro) e os
-cinzas neutros não são alteradas.
+cinzas neutros não são alteradas. Rode sobre os CSS anteriores à conversão.
 
 Uso: python3 scripts/aplicar-cores-house.py src/theme-2026.css src/style.css src/main.js
 """
@@ -12,11 +13,8 @@ import colorsys
 import re
 import sys
 
-HOUSE_HUE = 222 / 360      # matiz do fundo ardósia da HOUSE
-MAX_SAT = 0.11             # ardósia discreta; o logo é praticamente monocromático
-# Tons escuros saturados (botões, títulos) viram grafite quase neutro,
-# como o círculo do logo.
-DARK_LIGHTNESS = 0.36
+HOUSE_HUE = 207 / 360      # matiz do azul oficial #0061b2
+MAX_SAT = 1.0              # o azul da marca é saturado
 
 
 def convert(r, g, b):
@@ -24,10 +22,9 @@ def convert(r, g, b):
     deg = h * 360
     if not (140 <= deg <= 200) or s < 0.05:
         return None
-    sat = MAX_SAT if l > DARK_LIGHTNESS else 0.06
-    # escurece um pouco os tons médios para o grafite do logo
-    light = l * 0.82 if 0.2 < l <= 0.5 else l
-    nr, ng, nb = colorsys.hls_to_rgb(HOUSE_HUE, light, min(s, sat))
+    # tons médios (botões, títulos, destaques) puxados para a claridade do #0061b2
+    light = min(0.40, l * 1.25) if 0.18 < l <= 0.5 else l
+    nr, ng, nb = colorsys.hls_to_rgb(HOUSE_HUE, light, min(s, MAX_SAT))
     return round(nr * 255), round(ng * 255), round(nb * 255)
 
 
