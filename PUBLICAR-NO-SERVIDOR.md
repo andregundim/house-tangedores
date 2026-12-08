@@ -47,7 +47,23 @@ MIGRATION_URL=https://<app>/api/admin/migrate MIGRATION_TOKEN=... node scripts/m
 O script copia músicas, usuários (com as senhas protegidas como estavam), cultos,
 aulas, histórico, acordes e arquivos, mantendo os mesmos endereços `/media/...`.
 
-## Backup
+## Backup semanal
 
-O Supabase gratuito não faz backup automático. Faça cópias periódicas pelo painel
-(Database → Backups → exportar) ou com `pg_dump` usando a `DATABASE_URL`.
+Toda segunda-feira às 03h17 (horário de Brasília) a Vercel Cron chama
+`/api/cron/backup`, que exporta todas as tabelas para um `.json.gz` e guarda no
+Blob **privado** `house-tangedores-backups` (pasta `backups/`). Ficam os últimos
+12 backups (variável `BACKUP_KEEP`).
+
+Variáveis: `CRON_SECRET` (protege a rota) e `BACKUP_READ_WRITE_TOKEN` (criada ao
+conectar o Blob de backups ao projeto com o prefixo `BACKUP`).
+
+Para restaurar: baixe o arquivo pelo painel da Vercel (Storage →
+house-tangedores-backups) e rode
+
+```bash
+DATABASE_URL=... node scripts/restore-backup.mjs house-tangedores-....json.gz
+```
+
+A restauração substitui todo o conteúdo atual pelo do backup e encerra as sessões
+(todos entram de novo). Os arquivos de mídia não são copiados; o backup guarda
+os endereços deles no Blob de mídia.

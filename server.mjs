@@ -936,6 +936,19 @@ app.post('/api/songs/:id/audio', requireSongEditor, audioUpload.single('audio'),
   res.json(songs[index]);
 });
 
+// Backup semanal: chamado pela Vercel Cron com "Authorization: Bearer CRON_SECRET".
+app.get('/api/cron/backup',async(req,res,next)=>{
+  try{
+    const expected=`Bearer ${process.env.CRON_SECRET||''}`;
+    const given=String(req.headers.authorization||'');
+    if(!process.env.CRON_SECRET||given.length!==expected.length||!timingSafeEqual(Buffer.from(given),Buffer.from(expected)))return res.status(401).json({error:'Não autorizado.'});
+    const {runBackup}=await import('./backup.mjs');
+    const result=await runBackup();
+    console.log('backup ok',JSON.stringify(result));
+    res.json({ok:true,...result});
+  }catch(error){console.error('backup falhou',error);next(error);}
+});
+
 // Importação única dos dados antigos. Só funciona enquanto a variável
 // MIGRATION_TOKEN existir; depois da migração ela é removida da Vercel.
 app.post('/api/admin/migrate',async(req,res,next)=>{
