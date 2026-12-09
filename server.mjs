@@ -1,4 +1,5 @@
 import {readCifraClub} from './cifraclub.mjs';
+import {installBrandingRoutes} from './branding.mjs';
 import {notificationVisible} from './src/notification-access.js';
 import {dedupeSongs,normalizedSongTitle} from './src/song-tools.js';
 import express from 'express';
@@ -991,6 +992,7 @@ app.post('/api/blob/upload',async(req,res,next)=>{
   }catch(error){res.status(400).json({error:error.message||'Não foi possível preparar o envio.'});}
 });
 
+installBrandingRoutes(app,requireAdmin);
 app.get('/media/:kind/:file', requireMember, (req,res,next)=>serveMedia(req,res).catch(next));
 app.use((error,req,res,next)=>{
   if(!req.path.startsWith('/api/')&&!req.path.startsWith('/media/'))return next(error);

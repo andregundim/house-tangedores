@@ -1,5 +1,6 @@
 import './style.css';
 import './theme-2026.css';
+import {applyBranding,loadBranding} from './branding.js';
 import {bindChordTrack,isUndo} from './editor-gestures.js';
 import { parseScore, parseCifraClubScore, isChord, normalizeChordSymbol, originalKeyFromFirstPhrase, songNeedsChords, chordX, placeChord, bindDrag, lyricHtml, lyricWidth, phraseInset } from './score.js';
 import { editPhrases } from './phrase-editor.js';
@@ -1323,6 +1324,7 @@ function bindLessonQuizEditor(){
 }
 
 function bindEvents() {
+  applyBranding(isAdmin);
   bindLessonQuizEditor();
   document.querySelector('.app-shell')?.addEventListener('click',event=>{
     let changed=false;
@@ -2284,4 +2286,5 @@ if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
   }
   if (!import.meta.env.DEV) navigator.serviceWorker.register('/sw.js').catch(() => {});
 });
+loadBranding(()=>isAdmin);
 loadLibrary();
