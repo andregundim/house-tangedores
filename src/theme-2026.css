@@ -2341,3 +2341,29 @@ html[data-theme] .topbar{background:var(--house-gray)!important;border-bottom:3p
 .branding-preview{background:#262626;padding:16px;border:1px solid #dce3e3;border-radius:16px;margin-bottom:12px}
 .branding-preview.light{background:#fff}
 .branding-preview img{display:block;margin:auto;max-width:100%;height:80px;object-fit:contain}
+
+/* Paleta HOUSE restaurada: verde-água médio, verde-água escuro e detalhes laranja. */
+:root{
+  --house-turquoise:#00aaa8;--house-turquoise-dark:#007f7e;--house-mint:#e2f7f5;
+  --house-teal:#00aaa8;--house-teal-dark:#007f7e;--house-teal-soft:#e2f7f5;
+  --house-muted-teal:#007f7e;--house-deep-teal:#263234;--aqua:#00aaa8;--aqua-dark:#007f7e;--aqua-soft:#e2f7f5;
+  --events-teal:#00aaa8;--events-teal-dark:#007f7e;--events-teal-soft:#e2f7f5;
+  --art-accent:#00aaa8;--art-accent-strong:#007f7e;--house-blue:#00aaa8;
+}
+html[data-theme] .topbar{background:linear-gradient(105deg,#173b3b 0%,#1f4b4a 58%,#275e5b 100%)!important;border-bottom-color:#00aaa8!important}
+html[data-theme] .nav-link.active{background:#00aaa8!important;color:#102123!important;box-shadow:0 7px 22px rgba(0,127,126,.24)!important}
+html[data-theme] .primary-button,html[data-theme] .add-button{border-color:#007f7e!important;background:#007f7e!important}
+html[data-theme] .primary-button:hover,html[data-theme] .add-button:hover{border-color:#00aaa8!important;background:#009b99!important}
+html[data-theme] .secondary-button:hover,html[data-theme] .icon-button:hover,html[data-theme] .phrase-controls button:hover{border-color:#00aaa8!important;background:#e2f7f5!important;color:#007f7e!important}
+html[data-theme] .back-to-list:hover{border-color:#00aaa8!important;background:#007f7e!important;color:#fff!important}
+html[data-theme] .home-heading-brand,html[data-theme] .home-quick-actions strong,html[data-theme] .audit-open-indicator{color:#007f7e!important}
+html[data-theme] .part-heading,html[data-theme] .section-title{color:#007f7e!important;border-bottom-color:#9bdad5!important}
+html[data-theme] .meta-pill,html[data-theme] .song-icon,html[data-theme] .order-number{background:#e2f7f5!important;color:#007f7e!important}
+html[data-theme] .service-event-card.event-cult{border-left-color:#00aaa8!important}
+html[data-theme] .service-event-card.event-cult .service-card-copy h2,html[data-theme] .service-event-card.event-cult .service-date-badge span{color:#007f7e!important}
+html[data-theme] .service-detail-tabs button.active,html[data-theme] .instrument-checks input:checked + span{border-color:#00aaa8!important;background:#e2f7f5!important;color:#007f7e!important}
+html[data-theme] .chord-info-button:hover,html[data-theme] .chord-info-button[aria-expanded="true"],html[data-theme] .instrument-switch button.active{border-color:#00aaa8!important;background:#e2f7f5!important;color:#007f7e!important}
+html[data-theme] .search-box .search-icon,html[data-theme] .search-box>span,html[data-theme] .request-status{color:#007f7e!important}
+html[data-theme] .notification-item.unread{background:#e2f7f5!important;border-left-color:#00aaa8!important}
+html[data-theme] .nav-submenu button:hover{background:#e2f7f5!important;color:#007f7e!important}
+html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
