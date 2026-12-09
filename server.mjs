@@ -1,3 +1,5 @@
+import {userRoles,primaryRole,accessHasRole,hasUserRole} from './src/roles.js';
+import {proposedSong,reviewConflict} from './src/song-review.js';
 import {readCifraClub} from './cifraclub.mjs';
 import {installBrandingRoutes} from './branding.mjs';
 import {notificationVisible} from './src/notification-access.js';
@@ -79,12 +81,12 @@ async function accessForRequest(req) {
   const memberSession=memberToken&&await findSession(tokenHash(memberToken),'member');
   if(!memberSession)return (req._access={role:'anonymous',user:null});
   const user=(await readUsers()).find(item=>item.id===memberSession.userId);
-  return (req._access={role:user?.role || 'pending',user:user || null,legacyAdmin:false});
+  return (req._access={role:primaryRole(user),roles:userRoles(user),user:user || null,legacyAdmin:false});
 }
 
 async function requireAdmin(req, res, next) {
   const access=await accessForRequest(req);
-  if(access.role!=='admin'){
+  if(!accessHasRole(access,'admin')){
     return res.status(403).json({ error: 'Ação disponível apenas para administradores.' });
   }
   req.access=access;
@@ -93,14 +95,14 @@ async function requireAdmin(req, res, next) {
 
 async function requireMember(req,res,next){
   const access=await accessForRequest(req);
-  if(!['member','editor','minister','student','admin'].includes(access.role))return res.status(403).json({error:'Seu cadastro ainda não foi liberado por um administrador.'});
+  if(!accessHasRole(access,'member','editor','minister','student','admin'))return res.status(403).json({error:'Seu cadastro ainda não foi liberado por um administrador.'});
   req.access=access;
   next();
 }
 
 async function requireSongEditor(req,res,next){
   const access=await accessForRequest(req);
-  if(!['editor','admin'].includes(access.role))return res.status(403).json({error:'Ação disponível apenas para administradores e editores de música.'});
+  if(!accessHasRole(access,'editor','admin'))return res.status(403).json({error:'Ação disponível apenas para administradores e editores de música.'});
   req.access=access;
   next();
 }
@@ -121,7 +123,7 @@ async function startAdminSession(req, res) {
 
 async function readUsers(){return readCollection('users');}
 async function writeUsers(users){await writeCollection('users',users);}
-function publicUser(user){return user?{id:user.id,name:user.name,email:user.email,instruments:user.instruments,studentInstrument:user.studentInstrument||'',lessonAccess:Boolean(user.lessonAccess||user.role==='student'),photoUrl:user.photoUrl||'',role:user.role || 'pending',theme:['light','dark','system'].includes(user.theme)?user.theme:'system',createdAt:user.createdAt,lastLoginAt:user.lastLoginAt || null}:null;}
+function publicUser(user){return user?{id:user.id,name:user.name,email:user.email,instruments:user.instruments,studentInstrument:user.studentInstrument||'',lessonAccess:Boolean(user.lessonAccess||hasUserRole(user,'student')),photoUrl:user.photoUrl||'',roles:userRoles(user),role:primaryRole(user),theme:['light','dark','system'].includes(user.theme)?user.theme:'system',createdAt:user.createdAt,lastLoginAt:user.lastLoginAt || null}:null;}
 async function memberPasswordMatches(user,password){
   const derived=await scrypt(String(password||''),Buffer.from(user.salt,'hex'),64);
   const expected=Buffer.from(user.hash,'hex');
@@ -178,9 +180,9 @@ async function addAudit(access,action,entityType,entityId,label,before=null,afte
   items.unshift({id:randomUUID(),at:new Date().toISOString(),actor:actorFromAccess(access),action,entityType,entityId,label:String(label||''),changes:auditChanges(entityType,before,after),before,after});
   await writeAudit(items.slice(0,2000));
 }
-async function addNotification(type,title,message,entityId=''){
+async function addNotification(type,title,message,entityId='',recipientIds=null,targetPage='',targetId=''){
   const items=await readNotifications();
-  items.unshift({id:randomUUID(),type,title,message,entityId,createdAt:new Date().toISOString(),readBy:[]});
+  items.unshift({id:randomUUID(),type,title,message,entityId,targetPage,targetId,recipientIds:Array.isArray(recipientIds)&&recipientIds.length?[...new Set(recipientIds)]:undefined,createdAt:new Date().toISOString(),readBy:[]});
   await writeNotifications(items.slice(0,500));
 }
 function actionOwner(access){return access.user?.id || 'legacy-admin';}
@@ -250,7 +252,7 @@ app.get('/api/health', async (_req, res) => {
 });
 app.get('/api/auth/state', async (req, res) => {
   const access=await accessForRequest(req);
-  res.json({ setupRequired: !await readAdminRecord(), authenticated: access.role==='admin' });
+  res.json({ setupRequired: !await readAdminRecord(), authenticated: accessHasRole(access,'admin') });
 });
 app.post('/api/auth/setup', loginRateLimit, async (req, res) => {
   if (await readAdminRecord()) return res.status(409).json({ error: 'O administrador já foi configurado. Entre com a senha existente.' });
@@ -375,21 +377,23 @@ app.patch('/api/admin/users/:id',requireAdmin,async(req,res)=>{
   const user=users.find(item=>item.id===req.params.id);
   if(!user)return res.status(404).json({error:'Usuário não encontrado.'});
   const before=publicUser(user);
-  const role=req.body?.role===undefined?user.role:String(req.body.role||'');
-  if(!['pending','member','editor','minister','student','admin'].includes(role))return res.status(400).json({error:'Cargo inválido.'});
+  const requested=req.body?.roles??(req.body?.role!==undefined?[req.body.role]:userRoles(user));
+  if(!Array.isArray(requested)||requested.some(role=>!['pending','member','editor','minister','student','admin'].includes(role)))return res.status(400).json({error:'Cargo inválido.'});
+  const roles=userRoles({roles:requested}),role=primaryRole({roles});
+  if(user.id===req.access.user?.id&&!roles.includes('admin'))return res.status(400).json({error:'Peça a outro administrador para remover seu cargo de administrador.'});
   const name=String(req.body?.name??user.name).trim().replace(/\s+/g,' ');
   const email=String(req.body?.email??user.email).trim().toLocaleLowerCase('pt-BR');
   const instruments=req.body?.instruments===undefined?user.instruments:[...new Set((Array.isArray(req.body.instruments)?req.body.instruments:[]).filter(item=>memberFunctions.has(item)))];
   if(name.split(' ').filter(Boolean).length<2)return res.status(400).json({error:'Informe nome e sobrenome.'});
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return res.status(400).json({error:'Informe um e-mail válido.'});
   if(users.some(item=>item.id!==user.id&&item.email===email))return res.status(409).json({error:'Este e-mail já está sendo usado.'});
-  const lessonAccess=Boolean(req.body?.lessonAccess)||role==='student';
+  const lessonAccess=Boolean(req.body?.lessonAccess??user.lessonAccess)||roles.includes('student');
   if(!instruments.length&&!lessonAccess)return res.status(400).json({error:'Selecione ao menos uma função.'});
   const newPassword=String(req.body?.newPassword||'');
   if(newPassword){const policyError=passwordPolicyError(newPassword);if(policyError)return res.status(400).json({error:policyError});Object.assign(user,await passwordRecord(newPassword));}
   const studentInstrument=lessonAccess?String((req.body?.studentInstrument??user.studentInstrument) || '').trim().toLowerCase():'';
   if(lessonAccess&&!['violao','piano','bateria','baixo'].includes(studentInstrument))return res.status(400).json({error:'Escolha o instrumento para liberar a aba Aulas: violão, piano, bateria ou contrabaixo.'});
-  Object.assign(user,{name,email,instruments:role==='student'?[studentInstrument]:instruments,studentInstrument,lessonAccess,role,roleUpdatedAt:new Date().toISOString()});
+  Object.assign(user,{name,email,instruments,studentInstrument,lessonAccess,roles,role,roleUpdatedAt:new Date().toISOString()});
   await writeUsers(users);
   await addAudit(req.access,'update','user',user.id,user.name,before,publicUser(user));
   res.json(publicUser(user));
@@ -417,6 +421,8 @@ app.post('/api/requests',requireMember,async(req,res)=>{
   const now=new Date().toISOString();
   const item={id:randomUUID(),songId,songTitle:song.title,userId:req.access.user?.id || null,userName:req.access.user?.name || 'Administrador',userEmail:req.access.user?.email || '',kind,message,status:'open',createdAt:now,updatedAt:now};
   const items=await readRequests();items.unshift(item);await writeRequests(items);
+  const admins=(await readUsers()).filter(user=>hasUserRole(user,'admin')).map(user=>user.id);
+  await addNotification('request','Nova solicitação de ajuste',song.title,item.id,admins,'requests',item.id);
   res.status(201).json(item);
 });
 app.get('/api/admin/requests',requireAdmin,async(_req,res)=>res.json(await readRequests()));
@@ -426,7 +432,22 @@ app.patch('/api/admin/requests/:id',requireAdmin,async(req,res)=>{
   const items=await readRequests();
   const item=items.find(entry=>entry.id===req.params.id);
   if(!item)return res.status(404).json({error:'Solicitação não encontrada.'});
-  const before={...item};item.status=status;item.updatedAt=new Date().toISOString();item.resolvedBy=status==='done'||status==='rejected'?(req.access.user?.name||'Administrador'):'';await writeRequests(items);
+  const before={...item};
+  if(item.kind==='editor-change'){
+    if(['done','rejected'].includes(item.status))return res.status(409).json({error:'Esta solicitação já foi encerrada.'});
+    if(status==='done'){
+      const songs=await readSongs(),index=songs.findIndex(song=>song.id===item.songId),current=index<0?null:songs[index];
+      const conflict=reviewConflict(item,current);if(conflict)return res.status(409).json({error:conflict});
+      const approved=proposedSong(req.body?.song||item.proposedSong,current,item.songId,new Date().toISOString());
+      if(!approved.title)return res.status(400).json({error:'Informe o título da música.'});
+      if(songs.some(song=>song.id!==item.songId&&normalizedSongTitle(song.title)===normalizedSongTitle(approved.title)))return res.status(409).json({error:'Já existe uma música com este título.'});
+      approved.version=(current?.version||0)+1;
+      if(index<0)songs.unshift(approved);else songs[index]=approved;
+      await writeSongs(songs);await addAudit(req.access,current?'update':'create','song',approved.id,approved.title,current,approved);
+      item.appliedSong=approved;
+    }
+  }
+  item.status=status;item.updatedAt=new Date().toISOString();item.resolvedBy=status==='done'||status==='rejected'?(req.access.user?.name||'Administrador'):'';await writeRequests(items);
   await addAudit(req.access,'update','request',item.id,`Solicitação: ${item.songTitle}`,before,item);
   res.json(item);
 });
@@ -452,7 +473,7 @@ function serviceExpired(event){return Date.parse(event?.expiresAt)<=Date.now();}
 function serviceClock(value){const text=String(value||'').trim();return /^([01]\d|2[0-3]):[0-5]\d$/.test(text)?text:'';}
 function serviceRehearsal(value){const text=String(value||'').trim();return /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(text)?text:'';}
 function serviceChatAllowed(event,access){
-  if(access?.role==='admin')return true;
+  if(accessHasRole(access,'admin'))return true;
   const userId=access?.user?.id;
   return Boolean(userId&&(event.ministerId===userId||Object.values(event.assignments||{}).includes(userId)));
 }
@@ -489,7 +510,7 @@ function cleanActionData(data){
   return data;
 }
 function serviceEventForClient(event,users,access){
-  const eligible=users.filter(user=>['member','editor','minister','admin'].includes(user.role));
+  const eligible=users.filter(user=>hasUserRole(user,'member','editor','minister','admin'));
   const person=userId=>{
     const user=eligible.find(item=>item.id===userId);
     return user?{id:user.id,name:user.name,photoUrl:user.photoUrl||'',instruments:Array.isArray(user.instruments)?user.instruments:[]}:null;
@@ -502,15 +523,15 @@ function serviceEventForClient(event,users,access){
     team:Object.fromEntries(serviceSlots.map(slot=>[slot,person(event.assignments?.[slot])])),
     attendance:Object.fromEntries(Object.entries(event.attendance||{}).map(([userId,status])=>[userId,{status,user:person(userId)}])),
     chat:{canAccess:canChat,messages:canChat?messages:[]},
-    canManageSongs:access?.role==='admin'||Boolean(access?.role==='minister'&&access?.user?.id&&event.type==='cult'&&event.ministerId===access.user.id&&!serviceExpired(event)),
+    canManageSongs:access?.role==='admin'||Boolean(accessHasRole(access,'minister')&&access?.user?.id&&event.type==='cult'&&event.ministerId===access.user.id&&!serviceExpired(event)),
   };
 }
 
 /* Aulas: conteúdo didático, materiais, quizzes e progresso individual. */
-function hasLessonAccess(user){return Boolean(user&&(user.role==='student'||(user.role==='member'&&user.lessonAccess&&['violao','piano','bateria','baixo'].includes(user.studentInstrument))));}
+function hasLessonAccess(user){return Boolean(user&&(hasUserRole(user,'student')||(user.lessonAccess&&['violao','piano','bateria','baixo'].includes(user.studentInstrument))));}
 async function requireLessonAccess(req,res,next){
   const access=await accessForRequest(req);
-  if(access.role==='admin'){req.access=access;return next();}
+  if(accessHasRole(access,'admin')){req.access=access;return next();}
   if(!hasLessonAccess(access.user))return res.status(403).json({error:'Este perfil não possui acesso às aulas.'});
   req.access=access;next();
 }
@@ -598,13 +619,13 @@ app.post('/api/admin/lessons/media',requireAdmin,lessonMediaUpload.single('media
 app.get('/api/lessons',requireLessonAccess,async(req,res)=>{
   let lessons=(await readLessons()).map((lesson,index)=>normalizedLesson(lesson,index)).sort((a,b)=>a.order-b.order||a.createdAt.localeCompare(b.createdAt));
   const users=await readUsers();
-  if(req.access.role==='admin')return res.json(lessons.map((lesson,index)=>({...lesson,progressByStudent:lessonAdminProgress(lesson,users),unlocked:true})));
+  if(accessHasRole(req.access,'admin'))return res.json(lessons.map((lesson,index)=>({...lesson,progressByStudent:lessonAdminProgress(lesson,users),unlocked:true})));
   const user=users.find(item=>item.id===req.access.user?.id);
   lessons=lessons.filter(lesson=>Number(lesson.order)===1||!lesson.instrument||lesson.instrument===user?.studentInstrument);
   res.json(lessons.map((lesson,index)=>lessonClient(lesson,user,index,lessons,false)));
 });
 app.post('/api/lessons/:id/quiz',requireLessonAccess,async(req,res)=>{
-  if(req.access.role==='admin')return res.status(403).json({error:'Somente alunos podem responder aos quizzes.'});
+  if(accessHasRole(req.access,'admin'))return res.status(403).json({error:'Somente alunos podem responder aos quizzes.'});
   const lessons=(await readLessons()).map((lesson,index)=>normalizedLesson(lesson,index)).sort((a,b)=>a.order-b.order||a.createdAt.localeCompare(b.createdAt));
   const index=lessons.findIndex(lesson=>lesson.id===req.params.id);if(index<0)return res.status(404).json({error:'Aula não encontrada.'});
   const lesson=lessons[index],users=await readUsers(),user=users.find(item=>item.id===req.access.user?.id);
@@ -636,7 +657,7 @@ app.delete('/api/admin/lessons/:id',requireAdmin,async(req,res)=>{
 });
 app.post('/api/admin/lessons/:id/approve/:userId',requireAdmin,async(req,res)=>{
   const lessons=(await readLessons()).map((lesson,index)=>normalizedLesson(lesson,index)),lesson=lessons.find(item=>item.id===req.params.id),users=await readUsers(),user=users.find(item=>item.id===req.params.userId);
-  if(!lesson||!user||user.role!=='student')return res.status(404).json({error:'Aula ou aluno não encontrado.'});
+  if(!lesson||!user||!hasLessonAccess(user))return res.status(404).json({error:'Aula ou aluno não encontrado.'});
   user.lessonProgress=user.lessonProgress&&typeof user.lessonProgress==='object'?user.lessonProgress:{};const progress=lessonCompletion(user,lesson);
   if(!progress.quizPassed)return res.status(400).json({error:'O aluno precisa atingir 90% no quiz antes da liberação prática.'});
   user.lessonProgress[lesson.id]={...progress,practicalApproved:true,completed:true,approvedAt:new Date().toISOString()};await writeUsers(users);res.json({ok:true,progress:user.lessonProgress[lesson.id]});
@@ -665,7 +686,7 @@ app.put('/api/practice/order',requireMember,async(req,res)=>{
 app.get('/api/services',requireMember,async(req,res)=>{
   const data=cleanActionData(actionData(await readActions()));await writeActions(data);
   const users=await readUsers();
-  const visible=req.access.role==='admin'?data.events:data.events.filter(event=>!serviceExpired(event));
+  const visible=accessHasRole(req.access,'admin')?data.events:data.events.filter(event=>!serviceExpired(event));
   res.json(visible.sort((a,b)=>a.date.localeCompare(b.date)).map(event=>serviceEventForClient(event,users,req.access)));
 });
 app.post('/api/services',requireAdmin,async(req,res)=>{
@@ -674,7 +695,7 @@ app.post('/api/services',requireAdmin,async(req,res)=>{
   if(!expiresAt||Date.parse(expiresAt)<=Date.now())return res.status(400).json({error:'Escolha uma data que ainda não terminou.'});
   const validIds=new Set((await readSongs()).map(song=>song.id));
   if(songIds.some(id=>!validIds.has(id)))return res.status(400).json({error:'A lista contém uma música inválida.'});
-  const users=await readUsers(),eligibleIds=new Set(users.filter(user=>['member','editor','minister','admin'].includes(user.role)).map(user=>user.id));
+  const users=await readUsers(),eligibleIds=new Set(users.filter(user=>hasUserRole(user,'member','editor','minister','admin')).map(user=>user.id));
   const ministerId=type==='cult'?String(req.body?.ministerId||''):'';
   if(ministerId&&!eligibleIds.has(ministerId))return res.status(400).json({error:'Escolha um ministro válido.'});
   const data=cleanActionData(actionData(await readActions()));
@@ -690,13 +711,13 @@ app.post('/api/services',requireAdmin,async(req,res)=>{
 app.patch('/api/services/:id',requireMember,async(req,res)=>{
   const data=cleanActionData(actionData(await readActions())),event=data.events.find(item=>item.id===req.params.id);
   if(!event)return res.status(404).json({error:'Culto não encontrado.'});
-  const limitedMinister=req.access.role!=='admin';
-  if(limitedMinister&&!(req.access.role==='minister'&&req.access.user?.id===event.ministerId&&event.type==='cult'&&!serviceExpired(event)))return res.status(403).json({error:'Você só pode organizar as músicas do culto em que está escalado como ministro de louvor.'});
+  const access=req.access,limitedMinister=!accessHasRole(access,'admin');
+  if(limitedMinister&&!(accessHasRole(access,'minister')&&access.user?.id===event.ministerId&&event.type==='cult'&&!serviceExpired(event)))return res.status(403).json({error:'Você só pode organizar as músicas do culto em que está escalado como ministro de louvor.'});
   const before=structuredClone(event),type=req.body?.type==='rehearsal'?'rehearsal':(req.body?.type==='cult'?'cult':event.type||'cult');
   const date=limitedMinister?event.date:String(req.body?.date||event.date),expiresAt=eventExpiry(date),songIds=[...new Set(Array.isArray(req.body?.songIds)?req.body.songIds.map(String):event.songIds)];
   const validIds=new Set((await readSongs()).map(song=>song.id));
   if(!expiresAt||Date.parse(expiresAt)<=Date.now()||songIds.some(id=>!validIds.has(id)))return res.status(400).json({error:'Informe uma data e músicas válidas.'});
-  const users=await readUsers(),eligibleIds=new Set(users.filter(user=>['member','editor','minister','admin'].includes(user.role)).map(user=>user.id));
+  const users=await readUsers(),eligibleIds=new Set(users.filter(user=>hasUserRole(user,'member','editor','minister','admin')).map(user=>user.id));
   const ministerId=limitedMinister?event.ministerId:(type==='cult'?(req.body?.ministerId===undefined?event.ministerId:String(req.body.ministerId||'')):'');
   if(ministerId&&!eligibleIds.has(ministerId))return res.status(400).json({error:'Escolha um ministro válido.'});
   const songKeys=serviceSongKeys(req.body?.songKeys,songIds,event.songKeys),songCategories=serviceSongCategories(req.body?.songCategories,songIds,event.songCategories);
@@ -810,6 +831,21 @@ app.post('/api/import/url', requireSongEditor, async (req, res) => {
   }
 });
 
+async function submitSongProposal(req,res,beforeSong,song){
+  if(!song.title)return res.status(400).json({error:'Informe o título da música.'});
+  const items=await readRequests();
+  const fingerprint=createHash('sha256').update(JSON.stringify([req.access.user?.id,song.id,beforeSong?.version,song.title,song.text,song.chords,song.parts,song.bold,song.originalKey,song.bpm,song.notes,song.needsReview])).digest('hex');
+  let item=items.find(entry=>entry.fingerprint===fingerprint&&['open','reviewing'].includes(entry.status));
+  if(!item){
+    const now=new Date().toISOString();
+    item={id:randomUUID(),fingerprint,kind:'editor-change',songId:song.id,songTitle:song.title,userId:req.access.user?.id,userName:req.access.user?.name||'Editor',userEmail:req.access.user?.email||'',message:'Edição enviada para revisão administrativa.',status:'open',createdAt:now,updatedAt:now,beforeSong,proposedSong:song};
+    items.unshift(item);await writeRequests(items);
+    const admins=(await readUsers()).filter(user=>hasUserRole(user,'admin')).map(user=>user.id);
+    await addNotification('request','Edição aguardando revisão',song.title,item.id,admins,'requests',item.id);
+  }
+  res.status(202).json({pendingReview:true,requestId:item.id,current:beforeSong});
+}
+
 app.post('/api/songs', requireSongEditor, async (req, res) => {
   const song = req.body || {};
   if (!String(song.title || '').trim()) return res.status(400).json({ error: 'Informe o título da música.' });
@@ -827,6 +863,7 @@ app.post('/api/songs', requireSongEditor, async (req, res) => {
     sourceTone: String(song.sourceTone || ''), sourceName: song.sourceName || '', sourceType: song.sourceType || '', relativePath: song.relativePath || '',
     createdAt: now, updatedAt: now, version: 1,
   };
+  if(!accessHasRole(req.access,'admin'))return submitSongProposal(req,res,null,proposedSong(created,null,created.id,now));
   const deduped=dedupeSongs([created,...songs]);
   await writeSongs(deduped.songs);
   const kept=deduped.songs.find(item=>item.id===created.id);
@@ -847,6 +884,7 @@ app.put('/api/songs/:id', requireSongEditor, async (req, res) => {
     return res.status(409).json({ error: 'Esta música foi alterada em outro lugar.', current });
   }
   const update = req.body?.song || {};
+  if(!accessHasRole(req.access,'admin'))return submitSongProposal(req,res,current,proposedSong(update,current,current.id,new Date().toISOString()));
   songs[index] = {
     ...current, title: String(update.title || current.title).trim().toLocaleUpperCase('pt-BR'), text: String(update.text ?? current.text).replace(/\r\n?/g, '\n'),
     parts: Array.isArray(update.parts) ? update.parts : current.parts || [],
@@ -863,7 +901,7 @@ app.put('/api/songs/:id', requireSongEditor, async (req, res) => {
   res.json(songs[index]);
 });
 
-app.delete('/api/songs/:id', requireSongEditor, async (req, res) => {
+app.delete('/api/songs/:id', requireAdmin, async (req, res) => {
   const songs = await readSongs();
   const current = songs.find((song) => song.id === req.params.id);
   if (!current) return res.status(404).json({ error: 'Música não encontrada.' });
@@ -901,7 +939,7 @@ app.post('/api/admin/audit/:id/revert',requireAdmin,async(req,res)=>{
   res.json({ok:true});
 });
 
-app.post('/api/songs/:id/audio', requireSongEditor, audioUpload.single('audio'), async (req, res) => {
+app.post('/api/songs/:id/audio', requireAdmin, audioUpload.single('audio'), async (req, res) => {
   if (!req.file && req.body?.blobUrl) {
     const songs = await readSongs();
     const index = songs.findIndex(song => song.id === req.params.id);
@@ -966,12 +1004,12 @@ app.post('/api/admin/migrate',async(req,res,next)=>{
 
 // Envio direto do navegador para o Vercel Blob (arquivos acima de 4,5 MB).
 const directUploadRules={
-  audio:{check:requireRoles(['editor','admin']),types:['audio/*','video/webm'],max:100*1024*1024},
+  audio:{check:requireRoles(['admin']),types:['audio/*','video/webm'],max:100*1024*1024},
   import:{check:requireRoles(['editor','admin']),types:['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.ms-powerpoint','application/msword','application/octet-stream'],max:80*1024*1024},
   lessons:{check:requireRoles(['admin']),types:['image/*','video/*'],max:80*1024*1024},
   profiles:{check:requireRoles(['member','editor','minister','student','admin']),types:['image/jpeg','image/png','image/webp'],max:5*1024*1024},
 };
-function requireRoles(roles){return access=>roles.includes(access.role);}
+function requireRoles(roles){return access=>accessHasRole(access,...roles);}
 app.post('/api/blob/upload',async(req,res,next)=>{
   try{
     if(storageMode!=='blob')return res.status(400).json({error:'Envio direto indisponível neste servidor.'});
