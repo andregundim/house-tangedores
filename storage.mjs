@@ -10,7 +10,7 @@ import { findMedia, saveMediaRecord, deleteMediaRecord } from './db.mjs';
 
 export const storageMode = process.env.BLOB_READ_WRITE_TOKEN ? 'blob' : 'local';
 const localDir = process.env.LOCAL_MEDIA_DIR || join(process.cwd(), '.data');
-export const MEDIA_KINDS = new Set(['audio', 'profiles', 'lessons']);
+export const MEDIA_KINDS = new Set(['audio', 'profiles', 'lessons', 'branding']);
 
 export function mediaPath(kind, extension) {
   return `/media/${kind}/${randomUUID()}${extension}`;
