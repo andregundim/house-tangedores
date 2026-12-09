@@ -2324,3 +2324,8 @@ html[data-theme] .topbar{background:var(--house-gray)!important;border-bottom:3p
 .gate-brand{display:flex;flex-direction:column;align-items:center;gap:18px;margin:4px auto 28px}
 .gate-brand-logo{width:auto;height:96px}
 .gate-brand-word{width:auto;height:22px}
+
+/* Ausências: fotos em uma fileira abaixo do nome da opção. */
+.service-absence-slot .service-absence-avatars{display:flex;grid-column:2 / -1;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:6px;min-width:0;max-width:100%;margin:4px 0 0;padding:2px;overflow-x:auto}
+.service-absence-avatars>span{flex:0 0 auto}
+.service-absence-avatars .person-avatar{width:30px;height:30px;margin:0;border:2px solid #fff}
