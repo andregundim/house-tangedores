@@ -1,4 +1,5 @@
 import {readCifraClub} from './cifraclub.mjs';
+import {notificationVisible} from './src/notification-access.js';
 import {dedupeSongs,normalizedSongTitle} from './src/song-tools.js';
 import express from 'express';
 import multer from 'multer';
@@ -395,11 +396,11 @@ app.patch('/api/admin/users/:id',requireAdmin,async(req,res)=>{
 
 app.get('/api/notifications',requireMember,async(req,res)=>{
   const owner=actionOwner(req.access),items=await readNotifications();
-  res.json(items.map(item=>({...item,read:Array.isArray(item.readBy)&&item.readBy.includes(owner)})));
+  res.json(items.filter(item=>notificationVisible(item,req.access)).map(item=>({...item,read:Array.isArray(item.readBy)&&item.readBy.includes(owner)})));
 });
 app.post('/api/notifications/:id/read',requireMember,async(req,res)=>{
   const owner=actionOwner(req.access),items=await readNotifications(),item=items.find(entry=>entry.id===req.params.id);
-  if(!item)return res.status(404).json({error:'Notificação não encontrada.'});
+  if(!item||!notificationVisible(item,req.access))return res.status(404).json({error:'Notificação não encontrada.'});
   item.readBy=[...new Set([...(Array.isArray(item.readBy)?item.readBy:[]),owner])];await writeNotifications(items);res.json({...item,read:true});
 });
 
