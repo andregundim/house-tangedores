@@ -784,21 +784,23 @@ app.patch('/api/services/:id/attendance',requireMember,async(req,res)=>{
   event.updatedAt=new Date().toISOString();
   await writeActions(data);res.json(serviceEventForClient(event,await readUsers(),req.access));
 });
-app.post('/api/services/:id/messages',requireMember,async(req,res)=>{
+async function handleServiceMessage(req,res,expectedType=''){
   const text=String(req.body?.text||'').trim();
   if(!text)return res.status(400).json({error:'Digite uma mensagem.'});
   if(text.length>1000)return res.status(400).json({error:'A mensagem deve ter no máximo 1.000 caracteres.'});
   const requestedId=decodeURIComponent(String(req.params.id||'')).trim();
   const data=cleanActionData(actionData(await readActions()));
   const event=data.events.find(item=>String(item.id||'').trim()===requestedId);
-  if(!event)return res.status(404).json({error:'Culto não encontrado.'});
-  if(serviceExpired(event))return res.status(409).json({error:'O chat deste culto foi encerrado e está somente para consulta.'});
+  if(!event||expectedType&&event.type!==expectedType)return res.status(404).json({error:expectedType==='meeting'?'Reunião não encontrada.':'Culto não encontrado.'});
+  if(serviceExpired(event))return res.status(409).json({error:expectedType==='meeting'?'O chat desta reunião foi encerrado e está somente para consulta.':'O chat deste culto foi encerrado e está somente para consulta.'});
   if(!serviceChatAllowed(event,req.access))return res.status(403).json({error:'Você não tem permissão para acessar o chat deste evento.'});
   const message={id:randomUUID(),userId:req.access.user?.id||'legacy-admin',userName:req.access.user?.name||'Administração',text,createdAt:new Date().toISOString()};
   event.messages=serviceMessages([...(event.messages||[]),message]);event.updatedAt=message.createdAt;
   await writeActions(data);
   res.status(201).json(serviceEventForClient(event,await readUsers(),req.access));
-});
+}
+app.post('/api/services/:id/messages',requireMember,(req,res)=>handleServiceMessage(req,res));
+app.post('/api/meetings/:id/messages',requireMember,(req,res)=>handleServiceMessage(req,res,'meeting'));
 app.delete('/api/services/:id',requireAdmin,async(req,res)=>{
   const data=cleanActionData(actionData(await readActions())),before=data.events.find(item=>item.id===req.params.id);data.events=data.events.filter(item=>item.id!==req.params.id);await writeActions(data);if(before)await addAudit(req.access,'delete','event',before.id,before.type==='rehearsal'?'Ensaio':'Culto',before,null);res.status(204).end();
 });

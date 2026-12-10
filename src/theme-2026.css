@@ -2525,3 +2525,10 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 .import-page .import-card .primary-button{background:#007f7e;border-color:#007f7e;color:#fff}
 .import-page .import-card .primary-button:hover{background:#006968;border-color:#006968}
 @media(max-width:760px){.import-page .import-card.import-bar{grid-template-columns:1fr!important;gap:14px;padding:16px}.import-page .import-bar-controls,.import-page .import-link-card .import-bar-controls,.import-page .import-audio-card .import-bar-controls{grid-template-columns:1fr;display:grid;justify-content:stretch}.import-page .import-file-card .import-bar-controls{white-space:normal}.import-page .import-bar-controls button{width:100%}.import-page .import-inline-label{grid-column:auto}}
+
+
+/* Seleção de música no importador de áudio. */
+.import-audio-card .audio-search-wrap{position:relative;display:block;min-width:0;width:100%}
+.import-audio-card #import-audio-search.has-selection{border-color:#007f7e!important;background:#e2f7f5!important;color:#20262b!important;font-weight:750}
+.import-audio-card #import-audio-search.has-selection:focus{border-color:#007f7e!important;box-shadow:0 0 0 3px rgba(0,127,126,.12)!important}
+.import-audio-card .audio-result-list{left:0;right:0;top:calc(100% + 6px);max-height:260px;overflow:auto}
