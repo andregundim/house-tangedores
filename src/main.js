@@ -2273,7 +2273,9 @@ async function submitAccount(event){
   const submit=event.submitter;if(submit)submit.disabled=true;
   try{
     const response=await fetch(accountMode==='register'?'/api/account/register':'/api/account/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    const result=await response.json();
+    const raw=await response.text();
+    let result={};
+    try{result=raw?JSON.parse(raw):{};}catch{result={error:response.ok?'Resposta inválida do servidor.':'Servidor indisponível no momento. Tente novamente em instantes.'};}
     if(!response.ok)throw new Error(result.error||'Não foi possível acessar a conta.');
     currentUser=result.user;await loadLibrary();showToast(accountMode==='register'?'Cadastro enviado para aprovação.':'Conta conectada.');
   }catch(error){errorBox.textContent=error.message;if(submit)submit.disabled=false;}
