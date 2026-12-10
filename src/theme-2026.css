@@ -2442,3 +2442,16 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 .service-event-card.event-meeting .meeting-chat-bar{background:#7952a3!important;color:#fff!important}
 .service-event-card.event-meeting .service-chat-form textarea:focus{border-color:#7952a3!important;box-shadow:0 0 0 3px rgba(121,82,163,.16)!important}
 .service-history-item.event-meeting,.service-history-item.event-meeting .service-history-name{border-color:#7952a3!important;color:#7952a3}
+
+
+/* Ajustes finais das reuniões na aba Eventos */
+.service-event-card.event-meeting{border-left:4px solid #7952a3!important}
+.service-event-card.event-meeting .service-card-copy>span{color:#5e676e!important}
+.service-event-card.event-meeting .service-meeting-description{color:#25282b!important;font-weight:400!important}
+.service-event-card.event-meeting .service-meeting-location{color:#25282b!important;font-weight:400!important}
+.service-event-card.event-meeting .service-meeting-location strong{color:#25282b!important;font-weight:800!important}
+.service-event-card.event-meeting .service-admin-actions [data-edit-service]{border-color:transparent!important;outline:0!important;box-shadow:none!important}
+.service-event-card.event-meeting .meeting-chat-bar{background:#7952a3!important;color:#fff!important}
+.service-event-card.event-meeting .meeting-chat-bar>span{color:#fff!important;font-size:15px!important;letter-spacing:0!important;text-transform:none!important}
+.service-event-card.event-meeting .meeting-chat-bar img{width:20px!important;height:20px!important}
+.service-event-card.event-meeting .meeting-expanded-chat{padding:0 0 16px}
