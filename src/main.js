@@ -1178,7 +1178,7 @@ async function refreshServiceEvents(){
   if(!response.ok)throw new Error(result.error);
   serviceEvents=result;render();
 }
-async async function saveServiceEvent(event){
+async function saveServiceEvent(event){
   event.preventDefault();
   const form=document.querySelector("#service-form"),limited=form?.dataset.limited==="true",existing=serviceEvents.find(item=>item.id===editingServiceId);
   const errorBox=document.querySelector("#service-error"),date=document.querySelector("#service-date")?.value||existing?.date;
