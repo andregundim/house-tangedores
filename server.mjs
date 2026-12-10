@@ -474,8 +474,9 @@ function serviceClock(value){const text=String(value||'').trim();return /^([01]\
 function serviceRehearsal(value){const text=String(value||'').trim();return /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(text)?text:'';}
 function serviceChatAllowed(event,access){
   if(accessHasRole(access,'admin'))return true;
-  const userId=access?.user?.id;
-  return Boolean(userId&&(event.ministerId===userId||Object.values(event.assignments||{}).includes(userId)));
+  // O chat do culto é uma conversa da equipe inteira: qualquer membro autenticado
+  // pode consultar e participar, mesmo sem estar escalado em um instrumento.
+  return Boolean(access?.user?.id);
 }
 function serviceSongKeys(value,songIds,fallback={}){
   const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
@@ -495,7 +496,7 @@ function serviceSongCategories(value,songIds,fallback={}){
 function cleanActionData(data){
   data.events=data.events.map(event=>({
     ...event,
-    type:event.type==='rehearsal'?'rehearsal':'cult',
+    type:['rehearsal','meeting'].includes(event.type)?event.type:'cult',
     description:String(event.description||'').slice(0,2000),
     songIds:Array.isArray(event.songIds)?event.songIds.map(String):[],
     songKeys:serviceSongKeys(event.songKeys,Array.isArray(event.songIds)?event.songIds.map(String):[]),
@@ -690,7 +691,7 @@ app.get('/api/services',requireMember,async(req,res)=>{
   res.json(visible.sort((a,b)=>a.date.localeCompare(b.date)).map(event=>serviceEventForClient(event,users,req.access)));
 });
 app.post('/api/services',requireAdmin,async(req,res)=>{
-  const type=req.body?.type==='rehearsal'?'rehearsal':'cult';
+  const type=['cult','rehearsal','meeting'].includes(req.body?.type)?req.body.type:'cult';
   const date=String(req.body?.date||''),expiresAt=eventExpiry(date),songIds=[...new Set(Array.isArray(req.body?.songIds)?req.body.songIds.map(String):[])];
   if(!expiresAt||Date.parse(expiresAt)<=Date.now())return res.status(400).json({error:'Escolha uma data que ainda não terminou.'});
   const validIds=new Set((await readSongs()).map(song=>song.id));
@@ -701,11 +702,11 @@ app.post('/api/services',requireAdmin,async(req,res)=>{
   const data=cleanActionData(actionData(await readActions()));
   const songKeys=serviceSongKeys(req.body?.songKeys,songIds),songCategories=serviceSongCategories(req.body?.songCategories,songIds);
   if(songIds.some(id=>!songKeys[id]))return res.status(400).json({error:'Defina o tom de cada música do culto.'});
-  const serviceTime=serviceClock(req.body?.serviceTime)||(type==='cult'?'18:00':'19:30'),rehearsalAt=type==='cult'?(serviceRehearsal(req.body?.rehearsalAt)||`${date}T16:30`):'';
+  const serviceTime=serviceClock(req.body?.serviceTime)||(type==='rehearsal'?'19:30':'18:00'),rehearsalAt=type==='cult'?(serviceRehearsal(req.body?.rehearsalAt)||`${date}T16:30`):'';
   const event={id:randomUUID(),type,description:String(req.body?.description||'').trim().slice(0,2000),date,serviceTime,rehearsalAt,ministerId,songIds,songKeys,songCategories,assignments:{},attendance:{},messages:[],expiresAt,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
   data.events.push(event);await writeActions(data);
-  await addNotification(type,type==='cult'?'Novo culto programado':'Novo ensaio programado',`${date} às ${serviceTime}`,event.id);
-  await addAudit(req.access,'create','event',event.id,type==='cult'?'Culto':'Ensaio',null,event);
+  await addNotification(type,type==='cult'?'Novo culto programado':type==='meeting'?'Nova reunião programada':'Novo ensaio programado',`${date} às ${serviceTime}`,event.id);
+  await addAudit(req.access,'create','event',event.id,type==='cult'?'Culto':type==='meeting'?'Reunião':'Ensaio',null,event);
   res.status(201).json(serviceEventForClient(event,users,req.access));
 });
 app.patch('/api/services/:id',requireMember,async(req,res)=>{
@@ -722,9 +723,9 @@ app.patch('/api/services/:id',requireMember,async(req,res)=>{
   if(ministerId&&!eligibleIds.has(ministerId))return res.status(400).json({error:'Escolha um ministro válido.'});
   const songKeys=serviceSongKeys(req.body?.songKeys,songIds,event.songKeys),songCategories=serviceSongCategories(req.body?.songCategories,songIds,event.songCategories);
   if(songIds.some(id=>!songKeys[id]))return res.status(400).json({error:'Defina o tom de cada música do culto.'});
-  const serviceTime=limitedMinister?event.serviceTime:(req.body?.serviceTime===undefined?(serviceClock(event.serviceTime)||(type==='cult'?'18:00':'19:30')):(serviceClock(req.body.serviceTime)||(type==='cult'?'18:00':'19:30'))),rehearsalAt=limitedMinister?event.rehearsalAt:(type==='cult'?(req.body?.rehearsalAt===undefined?(event.rehearsalAt||`${date}T16:30`):(serviceRehearsal(req.body.rehearsalAt)||`${date}T16:30`)):'');
+  const serviceTime=limitedMinister?event.serviceTime:(req.body?.serviceTime===undefined?(serviceClock(event.serviceTime)||(type==='rehearsal'?'19:30':'18:00')):(serviceClock(req.body.serviceTime)||(type==='rehearsal'?'19:30':'18:00'))),rehearsalAt=limitedMinister?event.rehearsalAt:(type==='cult'?(req.body?.rehearsalAt===undefined?(event.rehearsalAt||`${date}T16:30`):(serviceRehearsal(req.body.rehearsalAt)||`${date}T16:30`)):'');
   Object.assign(event,{type:limitedMinister?event.type:type,description:limitedMinister?event.description:String(req.body?.description??event.description??'').trim().slice(0,2000),date,serviceTime,rehearsalAt,ministerId,songIds,songKeys,songCategories,expiresAt,updatedAt:new Date().toISOString()});await writeActions(data);
-  await addAudit(req.access,'update','event',event.id,type==='cult'?'Culto':'Ensaio',before,event);
+  await addAudit(req.access,'update','event',event.id,type==='cult'?'Culto':type==='meeting'?'Reunião':'Ensaio',before,event);
   res.json(serviceEventForClient(event,users,req.access));
 });
 app.patch('/api/services/:id/assignment',requireMember,async(req,res)=>{
