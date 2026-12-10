@@ -2472,3 +2472,7 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 .event-meeting .service-chat-message .message-author{display:flex;align-items:center;gap:8px}
 .event-meeting .service-chat-message .message-author .person-avatar{width:28px;height:28px;flex:0 0 28px}
 .event-meeting .service-chat-message p{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+
+
+/* Reuniões: borda roxa garantida no cartão visível e no histórico. */
+.service-event-card.event-meeting,.service-history-expanded.event-meeting{border-left:4px solid #7952a3!important;box-shadow:inset 4px 0 0 #7952a3!important}
