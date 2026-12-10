@@ -788,7 +788,9 @@ app.post('/api/services/:id/messages',requireMember,async(req,res)=>{
   const text=String(req.body?.text||'').trim();
   if(!text)return res.status(400).json({error:'Digite uma mensagem.'});
   if(text.length>1000)return res.status(400).json({error:'A mensagem deve ter no máximo 1.000 caracteres.'});
-  const data=cleanActionData(actionData(await readActions())),event=data.events.find(item=>item.id===req.params.id);
+  const requestedId=decodeURIComponent(String(req.params.id||'')).trim();
+  const data=cleanActionData(actionData(await readActions()));
+  const event=data.events.find(item=>String(item.id||'').trim()===requestedId);
   if(!event)return res.status(404).json({error:'Culto não encontrado.'});
   if(serviceExpired(event))return res.status(409).json({error:'O chat deste culto foi encerrado e está somente para consulta.'});
   if(!serviceChatAllowed(event,req.access))return res.status(403).json({error:'Você não tem permissão para acessar o chat deste evento.'});
