@@ -911,7 +911,7 @@ function renderEditPage() {
 function renderImportPage(){
   if(!canEditSongs())return '<section class="catalog-page"><p class="eyebrow">IMPORTAÇÃO</p><h1 class="page-title">Importar músicas</h1><div class="access-card"><span class="access-icon">🔒</span><h2>Acesso restrito</h2><p>Esta área está disponível para administradores e editores de música.</p></div></section>';
   const audioCard=isAdmin?`<article class="import-card import-bar import-audio-card"><div class="import-bar-copy"><span class="import-card-icon">♫</span><div><h2>Áudio</h2><p>Pesquise por uma música, selecione e escolha o arquivo de áudio a ser vinculado.</p></div></div><div class="import-bar-controls"><label class="import-inline-label">Pesquisar música<div class="audio-search-wrap"><input id="import-audio-search" class="text-input" type="search" placeholder="Digite uma palavra ou frase da letra para localizar a música" autocomplete="off"><div id="import-audio-results" class="audio-result-list" hidden></div><input id="import-audio-song" type="hidden"></div></label><input id="import-audio-file" type="file" accept="audio/*,video/webm" hidden><button id="import-audio-choose" type="button" class="secondary-button">Escolher arquivo</button><button id="import-audio-attach" type="button" class="primary-button" disabled>Vincular áudio à música selecionada</button></div><p id="import-audio-feedback" class="form-feedback" aria-live="polite"></p></article>`:'';
-  return `<section class="catalog-page import-page"><p class="eyebrow">BIBLIOTECA COMPARTILHADA</p><h1 class="page-title">Importar músicas</h1><div class="import-cards"><article class="import-card import-bar import-file-card"><div class="import-bar-copy"><span class="import-card-icon">▤</span><div><h2>Importar arquivo</h2><p>Arquivos suportados: .docx .pdf e .ppt</p></div></div><div class="import-bar-controls"><input id="file-input" type="file" accept=".doc,.docx,.pdf,.ppt,.pptx" multiple hidden><input id="folder-input" type="file" accept=".doc,.docx,.pdf,.ppt,.pptx" webkitdirectory directory multiple hidden><button id="import-files" type="button" class="primary-button">Escolher arquivos</button><button id="import-folder" type="button" class="secondary-button">Escolher pasta</button></div></article><article class="import-card import-bar import-link-card"><div class="import-bar-copy"><span class="import-card-icon">↗</span><div><h2>Link do Cifra Club</h2><p>Endereço da música</p></div></div><div class="import-bar-controls"><input id="import-url" class="text-input" type="url" placeholder="https://www.cifraclub.com.br/..."><button id="import-url-submit" type="button" class="primary-button">Importar</button></div></article>${audioCard}</div><div id="import-results"></div></section>`;
+  return `<section class="catalog-page import-page"><p class="eyebrow">BIBLIOTECA COMPARTILHADA</p><h1 class="page-title">Importar músicas</h1><div class="import-cards"><article class="import-card import-bar import-file-card"><div class="import-bar-copy"><span class="import-card-icon">▤</span><div><h2>Importar arquivo</h2><p>Arquivos suportados: .docx .pdf e .ppt</p></div></div><div class="import-bar-controls"><input id="file-input" type="file" accept=".doc,.docx,.pdf,.ppt,.pptx" multiple hidden><input id="folder-input" type="file" accept=".doc,.docx,.pdf,.ppt,.pptx" webkitdirectory directory multiple hidden><button id="import-files" type="button" class="primary-button">Escolher arquivos</button><button id="import-folder" type="button" class="secondary-button">Escolher pasta</button></div></article><article class="import-card import-bar import-link-card"><div class="import-bar-copy"><span class="import-card-icon">↗</span><div><h2>Link do Cifra Club</h2><p>Endereço da música</p></div></div><div class="import-bar-controls"><input id="import-url" class="text-input" type="url" placeholder="https://www.cifraclub.com.br/..."><button id="import-url-submit" type="button" class="primary-button">Importar</button></div><p id="url-feedback" class="form-feedback" hidden></p></article>${audioCard}</div><div id="import-results"></div></section>`;
 }
 
 function renderChordsPage() {
@@ -2021,12 +2021,12 @@ function attachImportedAudio(){
 
 async function importFromUrl(pasted) {
   if (!canEditSongs()) { showToast('Ação disponível para administradores e editores de música.'); return; }
-  const field = document.querySelector('#song-url');
+  const field = document.querySelector('#import-url') || document.querySelector('#song-url');
   const url = field?.value.trim();
   if (!pasted && !url) { showToast('Cole um link do Cifra Club.'); field?.focus(); return; }
-  const button = document.querySelector(pasted ? '#import-paste' : '#import-url');
-  const feedback = document.querySelector('#url-feedback');
-  button.disabled = true;
+  const button = document.querySelector(pasted ? '#import-paste' : '#import-url-submit') || document.querySelector('#import-url');
+  const feedback = document.querySelector('#url-feedback') || document.querySelector('#import-results');
+  if(button)button.disabled = true;
   try {
     let payload;
     if (pasted) {
@@ -2034,8 +2034,8 @@ async function importFromUrl(pasted) {
       if (!text.trim()) throw new Error('Cole o trecho da música com a letra e as cifras.');
       payload = {text,title:document.querySelector('#paste-title').value.trim()};
     } else {
-      feedback.hidden = false;
-      feedback.textContent = 'Lendo a cifra…';
+      if(feedback){feedback.hidden = false;
+      feedback.textContent = 'Lendo a cifra…';}
       const response = await fetch('/api/import/url', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
       if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('O servidor do app não respondeu à importação. Abra o app pelo atalho e tente novamente.');
       payload = await response.json();
@@ -2059,15 +2059,15 @@ async function importFromUrl(pasted) {
       sourceName: payload.sourceName || 'Cifra Club', sourceType: 'cifraclub', relativePath: payload.relativePath || url, youtubeUrl: payload.youtubeUrl || '',
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), version: 0,
     };
-    feedback.hidden = false;
-    feedback.textContent = 'Revise a letra e as cifras. A música só será adicionada à biblioteca ao clicar em Salvar música. Cancelar descarta esta revisão.';
+    if(feedback){feedback.hidden = false;
+    feedback.textContent = 'Revise a letra e as cifras. A música só será adicionada à biblioteca ao clicar em Salvar música. Cancelar descarta esta revisão.';}
     openEditor(imported, undefined, { importedDraft: true });
   } catch (error) {
-    feedback.hidden = false;
-    feedback.textContent = (error instanceof TypeError ? 'Não foi possível conectar ao servidor do app.' : error.message) + (pasted ? '' : ' Você também pode copiar a cifra no site e colá-la abaixo.');
+    if(feedback){feedback.hidden = false;
+    feedback.textContent = (error instanceof TypeError ? 'Não foi possível conectar ao servidor do app.' : error.message) + (pasted ? '' : ' Você também pode copiar a cifra no site e colá-la abaixo.');}
     document.querySelector('#paste-score')?.setAttribute('open','');
   } finally {
-    button.disabled = false;
+    if(button)button.disabled = false;
   }
 }
 
