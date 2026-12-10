@@ -507,7 +507,7 @@ function serviceSongCategories(value,songIds,fallback={}){
 function cleanActionData(data){
   data.events=data.events.map(event=>({
     ...event,
-    id:String(event.id||''),
+    id:String(event.id||randomUUID()),
     type:['rehearsal','meeting'].includes(event.type)?event.type:'cult',
     description:String(event.description||'').slice(0,2000),
     location:String(event.location||'').trim().slice(0,240),
