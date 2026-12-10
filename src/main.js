@@ -2299,19 +2299,30 @@ async function submitProfile(event){
   }catch(error){if(errorBox)errorBox.textContent=error.message;if(submit)submit.disabled=false;}
 }
 
+function showLoginScreen(){
+  currentUser=null;
+  isAdmin=false;
+  accountMode='login';
+  selectedId=null;
+  activeServiceId=null;
+  openServiceId=null;
+  currentPage='home';
+  adminMenuOpen='';
+  document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
+  render();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
 async function logoutAccount(){
   try{await fetch('/api/account/logout',{method:'POST'});}catch{}
-  currentUser=null;isAdmin=false;accountMode='login';selectedId=null;await clearProtectedCache().catch(()=>{});await loadLibrary();showToast('Você saiu da sua conta.');
+  await clearProtectedCache().catch(()=>{});
+  showLoginScreen();
 }
 
 async function logoutAdmin() {
   try { await fetch('/api/auth/logout', { method: 'POST' }); } catch { /* encerra o estado local mesmo offline */ }
-  isAdmin = false;
-  selectedId = null;
-  currentPage = 'music';
   await clearProtectedCache().catch(()=>{});
-  await loadLibrary();
-  showToast('Você saiu do modo administrador.');
+  showLoginScreen();
 }
 
 function showToast(message) {
