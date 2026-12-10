@@ -171,7 +171,7 @@ function auditChanges(entityType,before,after){
     const fields=[['title','Título'],['text','Letra'],['chords','Cifras'],['parts','Partes da música'],['bold','Formatação'],['originalKey','Tom original'],['bpm','BPM'],['notes','Comentários e orientações'],['needsReview','Marcação de revisão'],['audio','Áudio']];
     return fields.filter(([key])=>JSON.stringify(before?.[key]??null)!==JSON.stringify(after?.[key]??null)).map(([,label])=>label);
   }
-  if(entityType==='event')return ['type','description','date','serviceTime','rehearsalAt','ministerId','songIds','songKeys','songCategories','assignments','attendance'].filter(key=>JSON.stringify(before?.[key]??null)!==JSON.stringify(after?.[key]??null)).map(key=>({type:'Tipo',description:'Descrição',date:'Data',serviceTime:'Horário',rehearsalAt:'Ensaio',ministerId:'Direção',songIds:'Lista de músicas',songKeys:'Tons',songCategories:'Categorias das músicas',assignments:'Escala',attendance:'Presenças'})[key]);
+  if(entityType==='event')return ['type','description','location','date','serviceTime','rehearsalAt','ministerId','songIds','songKeys','songCategories','assignments','attendance'].filter(key=>JSON.stringify(before?.[key]??null)!==JSON.stringify(after?.[key]??null)).map(key=>({type:'Tipo',description:'Descrição',location:'Local',date:'Data',serviceTime:'Horário',rehearsalAt:'Ensaio',ministerId:'Direção',songIds:'Lista de músicas',songKeys:'Tons',songCategories:'Categorias das músicas',assignments:'Escala',attendance:'Presenças'})[key]);
   if(entityType==='lesson')return ['order','title','description','requiresPractical','materials','quiz'].filter(key=>JSON.stringify(before?.[key]??null)!==JSON.stringify(after?.[key]??null)).map(key=>({order:'Ordem',title:'Título da aula',description:'Descrição',requiresPractical:'Exige prova prática',materials:'Materiais',quiz:'Quiz'})[key]);
   return [];
 }
@@ -200,6 +200,15 @@ async function readChords() { return readValue('chords', {}); }
 async function writeChords(chords) { await writeValue('chords', chords); }
 async function writeSongs(songs) { await writeCollection('songs', songs); }
 // (A padronização dos títulos em maiúsculas, que rodava ao iniciar, agora é feita na migração.)
+
+function normalizeYouTubeUrl(value){
+  const raw=String(value||'').trim();if(!raw)return '';
+  try{const url=new URL(raw);const host=url.hostname.replace(/^www\./,'').toLowerCase();let id='';
+    if(host==='youtu.be')id=url.pathname.slice(1).split(/[/?#]/)[0];
+    else if(host==='youtube.com'||host==='m.youtube.com')id=url.searchParams.get('v')||url.pathname.match(/\/embed\/([^/?#]+)/)?.[1]||'';
+    return /^[A-Za-z0-9_-]{6,20}$/.test(id)?'https://www.youtube.com/watch?v='+id:'';
+  }catch{return '';}
+}
 
 function cleanText(value) {
   return String(value || '').replace(/\r\n/g, '\n').replace(/\u0000/g, '').trim();
@@ -474,7 +483,11 @@ function serviceClock(value){const text=String(value||'').trim();return /^([01]\
 function serviceRehearsal(value){const text=String(value||'').trim();return /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(text)?text:'';}
 function serviceChatAllowed(event,access){
   if(accessHasRole(access,'admin'))return true;
-  return Boolean(access?.user?.id);
+  const userId=access?.user?.id;if(!userId)return false;
+  if(event?.type==='meeting')return true;
+  const assigned=Object.values(event?.assignments||{}).includes(userId);
+  const attending=['confirmed','uncertain','absent'].includes(event?.attendance?.[userId]);
+  return event?.ministerId===userId||assigned||attending;
 }
 function serviceSongKeys(value,songIds,fallback={}){
   const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
@@ -496,6 +509,7 @@ function cleanActionData(data){
     ...event,
     type:['rehearsal','meeting'].includes(event.type)?event.type:'cult',
     description:String(event.description||'').slice(0,2000),
+    location:String(event.location||'').trim().slice(0,240),
     songIds:Array.isArray(event.songIds)?event.songIds.map(String):[],
     songKeys:serviceSongKeys(event.songKeys,Array.isArray(event.songIds)?event.songIds.map(String):[]),
     songCategories:serviceSongCategories(event.songCategories,Array.isArray(event.songIds)?event.songIds.map(String):[]),
@@ -521,7 +535,7 @@ function serviceEventForClient(event,users,access){
     minister:person(event.ministerId),
     team:Object.fromEntries(serviceSlots.map(slot=>[slot,person(event.assignments?.[slot])])),
     attendance:Object.fromEntries(Object.entries(event.attendance||{}).map(([userId,status])=>[userId,{status,user:person(userId)}])),
-    chat:{canAccess:canChat,messages:canChat?messages:[]},
+    chat:{canAccess:canChat,messages:canChat?messages.map(message=>{const sender=person(message.userId);return {...message,user:sender,userName:sender?.name||message.userName||'Membro'};}):[]},
     canManageSongs:access?.role==='admin'||Boolean(accessHasRole(access,'minister')&&access?.user?.id&&event.type==='cult'&&event.ministerId===access.user.id&&!serviceExpired(event)),
   };
 }
@@ -690,8 +704,9 @@ app.get('/api/services',requireMember,async(req,res)=>{
 });
 app.post('/api/services',requireAdmin,async(req,res)=>{
   const type=['cult','rehearsal','meeting'].includes(req.body?.type)?req.body.type:'cult';
-  const date=String(req.body?.date||''),expiresAt=eventExpiry(date),songIds=[...new Set(Array.isArray(req.body?.songIds)?req.body.songIds.map(String):[])];
+  const date=String(req.body?.date||''),location=String(req.body?.location||'').trim().slice(0,240),expiresAt=eventExpiry(date),songIds=[...new Set(Array.isArray(req.body?.songIds)?req.body.songIds.map(String):[])];
   if(!expiresAt||Date.parse(expiresAt)<=Date.now())return res.status(400).json({error:'Escolha uma data que ainda não terminou.'});
+  if(type==='meeting'&&!location)return res.status(400).json({error:'Informe o local da reunião.'});
   const validIds=new Set((await readSongs()).map(song=>song.id));
   if(songIds.some(id=>!validIds.has(id)))return res.status(400).json({error:'A lista contém uma música inválida.'});
   const users=await readUsers(),eligibleIds=new Set(users.filter(user=>hasUserRole(user,'member','editor','minister','admin')).map(user=>user.id));
@@ -701,7 +716,7 @@ app.post('/api/services',requireAdmin,async(req,res)=>{
   const songKeys=serviceSongKeys(req.body?.songKeys,songIds),songCategories=serviceSongCategories(req.body?.songCategories,songIds);
   if(songIds.some(id=>!songKeys[id]))return res.status(400).json({error:'Defina o tom de cada música do culto.'});
   const serviceTime=serviceClock(req.body?.serviceTime)||(type==='rehearsal'?'19:30':'18:00'),rehearsalAt=type==='cult'?(serviceRehearsal(req.body?.rehearsalAt)||`${date}T16:30`):'';
-  const event={id:randomUUID(),type,description:String(req.body?.description||'').trim().slice(0,2000),date,serviceTime,rehearsalAt,ministerId,songIds,songKeys,songCategories,assignments:{},attendance:{},messages:[],expiresAt,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  const event={id:randomUUID(),type,description:String(req.body?.description||'').trim().slice(0,2000),location,date,serviceTime,rehearsalAt,ministerId,songIds,songKeys,songCategories,assignments:{},attendance:{},messages:[],expiresAt,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
   data.events.push(event);await writeActions(data);
   await addNotification(type,type==='cult'?'Novo culto programado':type==='meeting'?'Nova reunião programada':'Novo ensaio programado',`${date} às ${serviceTime}`,event.id);
   await addAudit(req.access,'create','event',event.id,type==='cult'?'Culto':type==='meeting'?'Reunião':'Ensaio',null,event);
@@ -712,17 +727,17 @@ app.patch('/api/services/:id',requireMember,async(req,res)=>{
   if(!event)return res.status(404).json({error:'Culto não encontrado.'});
   const access=req.access,limitedMinister=!accessHasRole(access,'admin');
   if(limitedMinister&&!(accessHasRole(access,'minister')&&access.user?.id===event.ministerId&&event.type==='cult'&&!serviceExpired(event)))return res.status(403).json({error:'Você só pode organizar as músicas do culto em que está escalado como ministro de louvor.'});
-  const before=structuredClone(event),type=req.body?.type==='rehearsal'?'rehearsal':(req.body?.type==='cult'?'cult':event.type||'cult');
-  const date=limitedMinister?event.date:String(req.body?.date||event.date),expiresAt=eventExpiry(date),songIds=[...new Set(Array.isArray(req.body?.songIds)?req.body.songIds.map(String):event.songIds)];
+  const before=structuredClone(event),type=['cult','rehearsal','meeting'].includes(req.body?.type)?req.body.type:event.type||'cult';
+  const date=limitedMinister?event.date:String(req.body?.date||event.date),location=limitedMinister?event.location:String(req.body?.location??event.location??'').trim().slice(0,240),expiresAt=eventExpiry(date),songIds=[...new Set(Array.isArray(req.body?.songIds)?req.body.songIds.map(String):event.songIds)];
   const validIds=new Set((await readSongs()).map(song=>song.id));
-  if(!expiresAt||Date.parse(expiresAt)<=Date.now()||songIds.some(id=>!validIds.has(id)))return res.status(400).json({error:'Informe uma data e músicas válidas.'});
+  if(!expiresAt||Date.parse(expiresAt)<=Date.now()||songIds.some(id=>!validIds.has(id))||(type==='meeting'&&!location))return res.status(400).json({error:'Informe uma data, local e músicas válidos.'});
   const users=await readUsers(),eligibleIds=new Set(users.filter(user=>hasUserRole(user,'member','editor','minister','admin')).map(user=>user.id));
   const ministerId=limitedMinister?event.ministerId:(type==='cult'?(req.body?.ministerId===undefined?event.ministerId:String(req.body.ministerId||'')):'');
   if(ministerId&&!eligibleIds.has(ministerId))return res.status(400).json({error:'Escolha um ministro válido.'});
   const songKeys=serviceSongKeys(req.body?.songKeys,songIds,event.songKeys),songCategories=serviceSongCategories(req.body?.songCategories,songIds,event.songCategories);
   if(songIds.some(id=>!songKeys[id]))return res.status(400).json({error:'Defina o tom de cada música do culto.'});
   const serviceTime=limitedMinister?event.serviceTime:(req.body?.serviceTime===undefined?(serviceClock(event.serviceTime)||(type==='rehearsal'?'19:30':'18:00')):(serviceClock(req.body.serviceTime)||(type==='rehearsal'?'19:30':'18:00'))),rehearsalAt=limitedMinister?event.rehearsalAt:(type==='cult'?(req.body?.rehearsalAt===undefined?(event.rehearsalAt||`${date}T16:30`):(serviceRehearsal(req.body.rehearsalAt)||`${date}T16:30`)):'');
-  Object.assign(event,{type:limitedMinister?event.type:type,description:limitedMinister?event.description:String(req.body?.description??event.description??'').trim().slice(0,2000),date,serviceTime,rehearsalAt,ministerId,songIds,songKeys,songCategories,expiresAt,updatedAt:new Date().toISOString()});await writeActions(data);
+  Object.assign(event,{type:limitedMinister?event.type:type,description:limitedMinister?event.description:String(req.body?.description??event.description??'').trim().slice(0,2000),location,date,serviceTime,rehearsalAt,ministerId,songIds,songKeys,songCategories,expiresAt,updatedAt:new Date().toISOString()});await writeActions(data);
   await addAudit(req.access,'update','event',event.id,type==='cult'?'Culto':type==='meeting'?'Reunião':'Ensaio',before,event);
   res.json(serviceEventForClient(event,users,req.access));
 });
@@ -772,7 +787,7 @@ app.post('/api/services/:id/messages',requireMember,async(req,res)=>{
   const data=cleanActionData(actionData(await readActions())),event=data.events.find(item=>item.id===req.params.id);
   if(!event)return res.status(404).json({error:'Culto não encontrado.'});
   if(serviceExpired(event))return res.status(409).json({error:'O chat deste culto foi encerrado e está somente para consulta.'});
-  if(!serviceChatAllowed(event,req.access))return res.status(403).json({error:'O chat é exclusivo para o ministro e os músicos inscritos neste culto.'});
+  if(!serviceChatAllowed(event,req.access))return res.status(403).json({error:'Você não tem permissão para acessar o chat deste evento.'});
   const message={id:randomUUID(),userId:req.access.user?.id||'legacy-admin',userName:req.access.user?.name||'Administração',text,createdAt:new Date().toISOString()};
   event.messages=serviceMessages([...(event.messages||[]),message]);event.updatedAt=message.createdAt;
   await writeActions(data);
@@ -833,7 +848,7 @@ app.post('/api/import/url', requireSongEditor, async (req, res) => {
 async function submitSongProposal(req,res,beforeSong,song){
   if(!song.title)return res.status(400).json({error:'Informe o título da música.'});
   const items=await readRequests();
-  const fingerprint=createHash('sha256').update(JSON.stringify([req.access.user?.id,song.id,beforeSong?.version,song.title,song.text,song.chords,song.parts,song.bold,song.originalKey,song.bpm,song.notes,song.needsReview])).digest('hex');
+  const fingerprint=createHash('sha256').update(JSON.stringify([req.access.user?.id,song.id,beforeSong?.version,song.title,song.text,song.chords,song.parts,song.bold,song.originalKey,song.bpm,song.notes,song.youtubeUrl,song.needsReview])).digest('hex');
   let item=items.find(entry=>entry.fingerprint===fingerprint&&['open','reviewing'].includes(entry.status));
   if(!item){
     const now=new Date().toISOString();
@@ -859,6 +874,7 @@ app.post('/api/songs', requireSongEditor, async (req, res) => {
     chords: Array.isArray(song.chords) ? song.chords : [], originalKey: song.originalKey || 'C',
     needsReview: Boolean(song.needsReview), bpm: Math.max(0,Math.min(300,Number(song.bpm)||0)),
     notes:String(song.notes||'').trim().slice(0,10000),
+    youtubeUrl:normalizeYouTubeUrl(song.youtubeUrl),
     sourceTone: String(song.sourceTone || ''), sourceName: song.sourceName || '', sourceType: song.sourceType || '', relativePath: song.relativePath || '',
     createdAt: now, updatedAt: now, version: 1,
   };
@@ -893,6 +909,7 @@ app.put('/api/songs/:id', requireSongEditor, async (req, res) => {
     needsReview: typeof update.needsReview === 'boolean' ? update.needsReview : Boolean(current.needsReview),
     bpm: Math.max(0,Math.min(300,Number(update.bpm ?? current.bpm)||0)),
     notes:String(update.notes??current.notes??'').trim().slice(0,10000),
+    youtubeUrl:normalizeYouTubeUrl(update.youtubeUrl??current.youtubeUrl),
     updatedAt: new Date().toISOString(), version: current.version + 1,
   };
   await writeSongs(songs);

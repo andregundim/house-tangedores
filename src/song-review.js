@@ -1,3 +1,11 @@
+function normalizeYouTubeUrl(value){
+  const raw=String(value||'').trim();if(!raw)return '';
+  try{const url=new URL(raw);const host=url.hostname.replace(/^www\./,'').toLowerCase();let id='';
+    if(host==='youtu.be')id=url.pathname.slice(1).split(/[/?#]/)[0];
+    else if(host==='youtube.com'||host==='m.youtube.com')id=url.searchParams.get('v')||url.pathname.match(/\/embed\/([^/?#]+)/)?.[1]||'';
+    return /^[A-Za-z0-9_-]{6,20}$/.test(id)?'https://www.youtube.com/watch?v='+id:'';
+  }catch{return '';}
+}
 // Aceita somente campos editáveis; identidade, versão e áudio pertencem ao servidor.
 export function proposedSong(update,current,id,now){
   const base=current||{id,createdAt:now,version:0};
@@ -9,6 +17,7 @@ export function proposedSong(update,current,id,now){
     originalKey:String(update.originalKey??base.originalKey??'C'),
     bpm:Math.max(0,Math.min(300,Number(update.bpm??base.bpm)||0)),
     notes:String(update.notes??base.notes??'').trim().slice(0,10000),
+    youtubeUrl:normalizeYouTubeUrl(update.youtubeUrl??base.youtubeUrl),
     needsReview:typeof update.needsReview==='boolean'?update.needsReview:Boolean(base.needsReview),
     updatedAt:now};
 }
