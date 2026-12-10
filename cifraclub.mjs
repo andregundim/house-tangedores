@@ -27,7 +27,7 @@ function plain(html) {
 }
 function youtubeUrlFromHtml(html){
   const rawMatches=String(html||'').match(/https?:\\?\/\\?\/(?:www\\.)?(?:youtube\\.com|youtu\\.be)[^"'\\s<>)]+/gi)||[];
-  for(const raw of rawMatches){try{const normalized=raw.replace(/\\\//g,'/').replace(/&amp;/g,'&');const url=new URL(normalized);const host=url.hostname.replace(/^www\\./,'').toLowerCase();let id='';if(host==='youtu.be')id=url.pathname.slice(1).split(/[/?#]/)[0];else if(host==='youtube.com')id=url.searchParams.get('v')||url.pathname.match(/\\/embed\\/([^/?#]+)/)?.[1]||'';if(/^[A-Za-z0-9_-]{6,20}$/.test(id))return 'https://www.youtube.com/watch?v='+id;}catch{}}
+  for(const raw of rawMatches){try{const normalized=raw.replace(/\\\//g,'/').replace(/&amp;/g,'&');const url=new URL(normalized);const host=url.hostname.replace(/^www\./,'').toLowerCase();let id='';if(host==='youtu.be')id=url.pathname.slice(1).split(/[/?#]/)[0];else if(host==='youtube.com')id=url.searchParams.get('v')||url.pathname.match(/\/embed\/([^/?#]+)/)?.[1]||'';if(/^[A-Za-z0-9_-]{6,20}$/.test(id))return 'https://www.youtube.com/watch?v='+id;}catch{}}
   return '';
 }
 export function extractScore(html, url) {
