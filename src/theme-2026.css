@@ -2496,3 +2496,8 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 .service-dialog form[data-event-type="meeting"] input:focus,
 .service-dialog form[data-event-type="meeting"] textarea:focus,
 .service-dialog form[data-event-type="meeting"] select:focus{border-color:#20262b!important;box-shadow:none!important;outline:0!important}
+
+
+/* Chat de reuniões: campo branco e seleção neutra, sem aqua. */
+.service-event-card.event-meeting .service-chat-form textarea{background:#fff!important;color:#20262b!important;caret-color:#20262b!important}
+.service-event-card.event-meeting .service-chat-form textarea::selection{background:#20262b!important;color:#fff!important}
