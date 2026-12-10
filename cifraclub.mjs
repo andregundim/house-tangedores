@@ -25,6 +25,11 @@ function plain(html) {
       return n <= 0x10ffff ? String.fromCodePoint(n) : raw;
     }).replace(/\u00a0/g,' ').replace(/[\u200b\ufeff]/g,'');
 }
+function youtubeUrlFromHtml(html){
+  const rawMatches=String(html||'').match(/https?:\\?\/\\?\/(?:www\\.)?(?:youtube\\.com|youtu\\.be)[^"'\\s<>)]+/gi)||[];
+  for(const raw of rawMatches){try{const normalized=raw.replace(/\\\//g,'/').replace(/&amp;/g,'&');const url=new URL(normalized);const host=url.hostname.replace(/^www\\./,'').toLowerCase();let id='';if(host==='youtu.be')id=url.pathname.slice(1).split(/[/?#]/)[0];else if(host==='youtube.com')id=url.searchParams.get('v')||url.pathname.match(/\\/embed\\/([^/?#]+)/)?.[1]||'';if(/^[A-Za-z0-9_-]{6,20}$/.test(id))return 'https://www.youtube.com/watch?v='+id;}catch{}}
+  return '';
+}
 export function extractScore(html, url) {
   const blocks = [...html.matchAll(/(<pre\b[^>]*>)([\s\S]*?)<\/pre\s*>/gi)];
   const block = blocks.find(([_,tag]) => /\bdata-chord-content\b/i.test(tag))
@@ -55,7 +60,7 @@ export function extractScore(html, url) {
   const title = plain(heading || html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/\s+-\s+Cifra Club$/i,'').trim();
   const tone = plain(html.match(/<button\b[^>]*data-anchor=["']--chord-tone["'][^>]*>([\s\S]*?)<\/button>/i)?.[1] || '').trim();
   const originalKey = (tone.match(/forma de ([A-G][b#]?)/i) || tone.match(/^([A-G][b#]?)/))?.[1];
-  return {title,text,marks,originalKey,sourceName:title || 'Cifra Club',sourceType:'cifraclub',relativePath:url,sourceTone:tone};
+  return {title,text,marks,originalKey,youtubeUrl:youtubeUrlFromHtml(html),sourceName:title || 'Cifra Club',sourceType:'cifraclub',relativePath:url,sourceTone:tone};
 }
 export async function readCifraClub(value) {
   const initialUrl = songUrl(value);
