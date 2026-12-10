@@ -1,8 +1,8 @@
 function normalizeYouTubeUrl(value){
   const raw=String(value||'').trim();if(!raw)return '';
-  try{const url=new URL(raw);const host=url.hostname.replace(/^www\\./,'').toLowerCase();let id='';
+  try{const url=new URL(raw);const host=url.hostname.replace(/^www\./,'').toLowerCase();let id='';
     if(host==='youtu.be')id=url.pathname.slice(1).split(/[/?#]/)[0];
-    else if(host==='youtube.com'||host==='m.youtube.com')id=url.searchParams.get('v')||url.pathname.match(/\\/embed\\/([^/?#]+)/)?.[1]||'';
+    else if(host==='youtube.com'||host==='m.youtube.com')id=url.searchParams.get('v')||url.pathname.match(/\/embed\/([^/?#]+)/)?.[1]||'';
     return /^[A-Za-z0-9_-]{6,20}$/.test(id)?'https://www.youtube.com/watch?v='+id:'';
   }catch{return '';}
 }
