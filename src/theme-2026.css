@@ -2501,3 +2501,27 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 /* Chat de reuniões: campo branco e seleção neutra, sem aqua. */
 .service-event-card.event-meeting .service-chat-form textarea{background:#fff!important;color:#20262b!important;caret-color:#20262b!important}
 .service-event-card.event-meeting .service-chat-form textarea::selection{background:#20262b!important;color:#fff!important}
+
+
+/* Editor de importação: layout de referência, cartões limpos e ações claras. */
+.import-page .import-cards{display:grid;grid-template-columns:1fr;gap:14px}
+.import-page .import-card.import-bar{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;padding:18px 20px;border-radius:18px;background:#fff}
+.import-page .import-bar-copy{display:flex;align-items:center;gap:14px;min-width:0}
+.import-page .import-bar-copy h2{margin:0 0 4px;color:#20262b;font-size:18px;letter-spacing:-.025em}
+.import-page .import-bar-copy p{margin:0;color:#77838a;font-size:14px;line-height:1.4}
+.import-page .import-card-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:14px;background:#e2f7f5;color:#007f7e;font-size:22px;font-weight:700}
+.import-page .import-bar-controls{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+.import-page .import-bar-controls .text-input{min-width:0;flex:1}
+.import-page .import-file-card .import-bar-controls{white-space:nowrap}
+.import-page .import-link-card,.import-page .import-audio-card{grid-template-columns:1fr!important;align-items:stretch!important}
+.import-page .import-link-card .import-bar-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+.import-page .import-link-card .import-bar-controls .text-input{width:100%;min-height:44px}
+.import-page .import-audio-card .import-bar-copy{align-items:flex-start}
+.import-page .import-audio-card .import-bar-controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:10px}
+.import-page .import-inline-label{display:grid;grid-column:1 / -1;gap:5px;color:#4e5a61;font-size:13px;font-weight:700}
+.import-page .import-inline-label input{width:100%;min-height:44px}
+.import-page .import-audio-card .audio-search-wrap{display:none}
+.import-page .import-audio-card .primary-button,.import-page .import-audio-card .secondary-button{white-space:nowrap}
+.import-page .import-card .primary-button{background:#007f7e;border-color:#007f7e;color:#fff}
+.import-page .import-card .primary-button:hover{background:#006968;border-color:#006968}
+@media(max-width:760px){.import-page .import-card.import-bar{grid-template-columns:1fr!important;gap:14px;padding:16px}.import-page .import-bar-controls,.import-page .import-link-card .import-bar-controls,.import-page .import-audio-card .import-bar-controls{grid-template-columns:1fr;display:grid;justify-content:stretch}.import-page .import-file-card .import-bar-controls{white-space:normal}.import-page .import-bar-controls button{width:100%}.import-page .import-inline-label{grid-column:auto}}
