@@ -507,6 +507,7 @@ function serviceSongCategories(value,songIds,fallback={}){
 function cleanActionData(data){
   data.events=data.events.map(event=>({
     ...event,
+    id:String(event.id||''),
     type:['rehearsal','meeting'].includes(event.type)?event.type:'cult',
     description:String(event.description||'').slice(0,2000),
     location:String(event.location||'').trim().slice(0,240),
@@ -746,7 +747,9 @@ app.patch('/api/services/:id/assignment',requireMember,async(req,res)=>{
   if(!req.access.user)return res.status(400).json({error:'Entre com sua conta pessoal para participar da escala.'});
   const slot=String(req.body?.slot||'');
   if(!serviceSlots.includes(slot))return res.status(400).json({error:'Escolha uma função válida.'});
-  const data=cleanActionData(actionData(await readActions())),event=data.events.find(item=>item.id===req.params.id);
+  const requestedId=decodeURIComponent(String(req.params.id||'')).trim();
+  const data=cleanActionData(actionData(await readActions()));
+  const event=data.events.find(item=>String(item.id||'').trim()===requestedId);
   if(!event)return res.status(404).json({error:'Culto não encontrado.'});
   if(serviceExpired(event))return res.status(409).json({error:'Este culto já foi encerrado e está disponível somente no histórico.'});
   const userId=req.access.user.id,current=event.assignments?.[slot]||'';
