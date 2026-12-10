@@ -2476,3 +2476,23 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 
 /* Reuniões: borda roxa garantida no cartão visível e no histórico. */
 .service-event-card.event-meeting,.service-history-expanded.event-meeting{border-left:4px solid #7952a3!important;box-shadow:inset 4px 0 0 #7952a3!important}
+
+
+/* Reuniões: chat neutro, sem brilho verde-água e texto preto. */
+.service-event-card.event-meeting .meeting-chat-bar{background:#20262b!important;color:#fff!important}
+.service-event-card.event-meeting .service-chat-head.meeting-chat-bar>span{color:#fff!important}
+.service-event-card.event-meeting .service-chat-form .primary-button{background:#20262b!important;border-color:#20262b!important;color:#fff!important;box-shadow:none!important}
+.service-event-card.event-meeting .service-chat-form textarea{border-color:#cbd1d6!important;color:#20262b!important;box-shadow:none!important}
+.service-event-card.event-meeting .service-chat-form textarea:focus{border-color:#20262b!important;outline:0!important;box-shadow:none!important}
+.service-event-card.event-meeting .service-chat-message.mine{border-color:#cbd1d6!important;background:#eef0f2!important}
+.service-dialog form[data-event-type="meeting"] .dialog-head h2,
+.service-dialog form[data-event-type="meeting"] .form-label,
+.service-dialog form[data-event-type="meeting"] .form-label small,
+.service-dialog form[data-event-type="meeting"] .dialog-actions,
+.service-dialog form[data-event-type="meeting"] input,
+.service-dialog form[data-event-type="meeting"] textarea,
+.service-dialog form[data-event-type="meeting"] select{color:#20262b!important}
+.service-dialog form[data-event-type="meeting"] .eyebrow{color:#20262b!important}
+.service-dialog form[data-event-type="meeting"] input:focus,
+.service-dialog form[data-event-type="meeting"] textarea:focus,
+.service-dialog form[data-event-type="meeting"] select:focus{border-color:#20262b!important;box-shadow:none!important;outline:0!important}
