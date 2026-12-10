@@ -1512,13 +1512,18 @@ function bindEvents() {
   document.querySelectorAll('[data-delete-song]').forEach((button) => button.addEventListener('click', async (event) => { event.stopPropagation(); const song = songs.find((item) => item.id === button.dataset.deleteSong); if (song && confirm(`Remover “${song.title}” desta biblioteca?`)) await deleteSong(song); }));
   document.querySelector('#import-files')?.addEventListener('click', () => document.querySelector('#file-input').click());
   document.querySelector('#import-folder')?.addEventListener('click', () => document.querySelector('#folder-input').click());
+  document.querySelector('#import-file-choose')?.addEventListener('click', () => document.querySelector('#file-input')?.click());
   document.querySelector('#file-input')?.addEventListener('change', (event) => importFiles(event.target.files));
   document.querySelector('#folder-input')?.addEventListener('change', (event) => importFiles(event.target.files));
+  document.querySelector('#import-file-submit')?.addEventListener('click', () => document.querySelector('#file-input')?.click());
   document.querySelector('#import-url')?.addEventListener('click', () => importFromUrl(false));
   document.querySelector('#import-paste')?.addEventListener('click', () => importFromUrl(true));
-  document.querySelector('#import-audio-search')?.addEventListener('input', event => updateImportAudioMatches(event.target.value));
+  document.querySelector('#import-audio-search')?.addEventListener('focus', event => updateImportAudioMatches(event.target.value,true));
+  document.querySelector('#import-audio-search')?.addEventListener('input', event => updateImportAudioMatches(event.target.value,true));
+  document.querySelector('#import-audio-choose')?.addEventListener('click', () => document.querySelector('#import-audio-file')?.click());
+  document.querySelector('#import-audio-file')?.addEventListener('change', syncImportAudioState);
   document.querySelector('#import-audio-attach')?.addEventListener('click', attachImportedAudio);
-  updateImportAudioMatches(document.querySelector('#import-audio-search')?.value || '');
+  updateImportAudioMatches(document.querySelector('#import-audio-search')?.value || '',false);
   document.querySelector('#original-key')?.addEventListener('change', async (event) => {
     const song = structuredClone(currentSong());
     if (!isAdmin || !song) return;
