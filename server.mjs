@@ -717,9 +717,9 @@ app.post('/api/services',requireAdmin,async(req,res)=>{
   if(songIds.some(id=>!songKeys[id]))return res.status(400).json({error:'Defina o tom de cada música do culto.'});
   const serviceTime=serviceClock(req.body?.serviceTime)||(type==='rehearsal'?'19:30':'18:00'),rehearsalAt=type==='cult'?(serviceRehearsal(req.body?.rehearsalAt)||`${date}T16:30`):'';
   const event={id:randomUUID(),type,description:String(req.body?.description||'').trim().slice(0,2000),location,date,serviceTime,rehearsalAt,ministerId,songIds,songKeys,songCategories,assignments:{},attendance:{},messages:[],expiresAt,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
-  data.events.push(event);await writeActions(data);
-  await addNotification(type,type==='cult'?'Novo culto programado':type==='meeting'?'Nova reunião programada':'Novo ensaio programado',`${date} às ${serviceTime}`,event.id);
-  await addAudit(req.access,'create','event',event.id,type==='cult'?'Culto':type==='meeting'?'Reunião':'Ensaio',null,event);
+  try{await writeActions(data);}catch(error){console.error('service create failed',error);return res.status(500).json({error:'Não foi possível salvar o evento no banco de dados.'});}
+  try{await addNotification(type,type==='cult'?'Novo culto programado':type==='meeting'?'Nova reunião programada':'Novo ensaio programado',`${date} às ${serviceTime}`,event.id);}catch(error){console.error('service notification failed',error);}
+  try{await addAudit(req.access,'create','event',event.id,type==='cult'?'Culto':type==='meeting'?'Reunião':'Ensaio',null,event);}catch(error){console.error('service audit failed',error);}
   res.status(201).json(serviceEventForClient(event,users,req.access));
 });
 app.patch('/api/services/:id',requireMember,async(req,res)=>{
