@@ -843,7 +843,7 @@ function renderServiceSongs(event){
 function renderServiceChat(event){
   if(!event.chat?.canAccess)return '<div class="service-chat-locked"><img src="/icons/chat.svg" alt=""><strong>Chat restrito</strong><p>Inscreva-se em uma função deste culto para conversar com o ministro e os demais músicos.</p></div>';
   const messages=event.chat.messages||[],meeting=event.type==="meeting";
-  return '<section class="service-chat '+(meeting?'meeting-chat':'')+'"><div class="service-chat-head '+(meeting?'meeting-chat-bar':'')+'"><span><img src="/icons/chat.svg" alt=""> Chat</span><button class="icon-button service-chat-refresh" type="button" data-refresh-service-chat="'+esc(event.id)+'" aria-label="Atualizar chat">↻</button></div><div class="service-chat-messages">'+(messages.length?messages.map(message=>{const sender=message.user||{id:message.userId,name:message.userName||"Membro"};return '<article class="service-chat-message '+(String(sender.id)===String(currentUser?.id)?'mine':'')+'"><header class="message-author">'+renderPersonAvatar(sender)+'<span><strong>'+esc(sender.name||message.userName||"Membro")+'</strong><time>'+esc(new Date(message.createdAt).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}))+'</time></span></header><p>'+esc(message.text)+'</p></article>';}).join(''):'<p class="empty-state">Nenhuma mensagem ainda.</p>')+'</div><form class="service-chat-form" data-service-chat-form="'+esc(event.id)+'"><textarea name="text" rows="3" maxlength="1000" placeholder="Escreva uma mensagem..."></textarea><button class="primary-button" type="submit">Enviar</button></form></section>';
+  return '<section class="service-chat '+(meeting?'meeting-chat':'')+'"><div class="service-chat-head '+(meeting?'meeting-chat-bar':'')+'"><span><img src="/icons/chat.svg" alt=""> Chat</span><button class="icon-button service-chat-refresh" type="button" data-refresh-service-chat="'+esc(event.id)+'" aria-label="Atualizar chat">↻</button></div><div class="service-chat-messages">'+(messages.length?messages.map(message=>{const sender=message.user||{id:message.userId,name:message.userName||"Membro"};return '<article class="service-chat-message '+(String(sender.id)===String(currentUser?.id)?'mine':'')+'"><header class="message-author">'+renderPersonAvatar(sender)+'<span><strong>'+esc(sender.name||message.userName||"Membro")+'</strong><time>'+esc(new Date(message.createdAt).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}))+'</time></span></header><p>'+esc(message.text)+'</p></article>';}).join(''):'<p class="empty-state">Nenhuma mensagem ainda.</p>')+'</div><form class="service-chat-form" data-service-chat-form="'+esc(event.id)+'" data-service-chat-type="'+(meeting?'meeting':'service')+'"><textarea name="text" rows="3" maxlength="1000" placeholder="Escreva uma mensagem..."></textarea><button class="primary-button" type="submit">Enviar</button></form></section>';
 }
 
 function renderServiceCard(event){
@@ -1520,8 +1520,17 @@ function bindEvents() {
   document.querySelector('#import-file-submit')?.addEventListener('click', () => document.querySelector('#file-input')?.click());
   document.querySelector('#import-url-submit')?.addEventListener('click', () => importFromUrl(false));
   document.querySelector('#import-paste')?.addEventListener('click', () => importFromUrl(true));
+  document.querySelector('#import-audio-search')?.addEventListener('click', event => {
+    const input=event.currentTarget,hidden=document.querySelector('#import-audio-song');
+    if(hidden?.value){hidden.value='';input.value='';delete input.dataset.selectedSongTitle;input.classList.remove('has-selection');updateImportAudioMatches('',true);}
+    else updateImportAudioMatches(input.value,true);
+  });
   document.querySelector('#import-audio-search')?.addEventListener('focus', event => updateImportAudioMatches(event.target.value,true));
-  document.querySelector('#import-audio-search')?.addEventListener('input', event => updateImportAudioMatches(event.target.value,true));
+  document.querySelector('#import-audio-search')?.addEventListener('input', event => {
+    const hidden=document.querySelector('#import-audio-song');
+    if(hidden?.value){hidden.value='';delete event.target.dataset.selectedSongTitle;event.target.classList.remove('has-selection');}
+    updateImportAudioMatches(event.target.value,true);
+  });
   document.querySelector('#import-audio-choose')?.addEventListener('click', () => document.querySelector('#import-audio-file')?.click());
   document.querySelector('#import-audio-file')?.addEventListener('change', syncImportAudioState);
   document.querySelector('#import-audio-attach')?.addEventListener('click', attachImportedAudio);
@@ -1733,7 +1742,7 @@ function bindEvents() {
     event.preventDefault();const textarea=form.querySelector('textarea'),text=textarea?.value.trim();if(!text)return;
     const submit=event.submitter;if(submit)submit.disabled=true;
     try{
-      const response=await fetch(`/api/services/${encodeURIComponent(form.dataset.serviceChatForm)}/messages`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+      const response=await fetch(`${form.dataset.serviceChatType==='meeting'?'/api/meetings/':'/api/services/'}${encodeURIComponent(form.dataset.serviceChatForm)}/messages`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
       const result=await apiResult(response,'O chat ainda não está disponível no servidor. Feche e abra novamente o aplicativo.');if(!response.ok)throw new Error(result.error);
       serviceEvents=serviceEvents.map(item=>String(item.id)===String(result.id)?result:item);openServiceId=String(result.id);serviceDetailTabs.set(String(result.id),'chat');render();
       requestAnimationFrame(()=>document.querySelector('.service-chat-messages')?.scrollTo({top:999999,behavior:'smooth'}));
@@ -1986,9 +1995,16 @@ function updateImportAudioMatches(value="",open=true){
   const needle=normalizeTitle(value),matches=sortedSongs(songs).filter(song=>!needle||normalizeTitle(String(song.title||"")+" "+String(song.text||"")).includes(needle));
   results.replaceChildren(...matches.slice(0,30).map(song=>{const button=document.createElement("button");button.type="button";button.className="audio-result-item";button.dataset.importAudioSong=song.id;button.textContent=song.title;return button;}));
   results.hidden=!open||!needle||!matches.length;
-  if(hidden&&!matches.some(song=>song.id===hidden.value))hidden.value="";
+  if(hidden&&!matches.some(song=>song.id===hidden.value)){hidden.value="";delete input.dataset.selectedSongTitle;input.classList.remove("has-selection");}
   const feedback=document.querySelector("#import-audio-feedback");if(feedback)feedback.textContent=needle?(matches.length+" música(s) encontrada(s)."):"";
-  results.querySelectorAll("[data-import-audio-song]").forEach(button=>button.addEventListener("click",()=>{hidden.value=button.dataset.importAudioSong;input.value=button.textContent;results.hidden=true;syncImportAudioState();}));
+  results.querySelectorAll("[data-import-audio-song]").forEach(button=>button.addEventListener("click",()=>{
+    hidden.value=button.dataset.importAudioSong;
+    input.value=button.textContent;
+    input.dataset.selectedSongTitle=button.textContent;
+    input.classList.add("has-selection");
+    results.hidden=true;
+    syncImportAudioState();
+  }));
   syncImportAudioState();
 }
 function syncImportAudioState(){
