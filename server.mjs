@@ -723,7 +723,8 @@ app.post('/api/services',requireAdmin,async(req,res)=>{
   res.status(201).json(serviceEventForClient(event,users,req.access));
 });
 app.patch('/api/services/:id',requireMember,async(req,res)=>{
-  const data=cleanActionData(actionData(await readActions())),event=data.events.find(item=>item.id===req.params.id);
+  const requestedId=String(req.params.id||'');
+  const data=cleanActionData(actionData(await readActions())),event=data.events.find(item=>String(item.id)===requestedId);
   if(!event)return res.status(404).json({error:'Culto não encontrado.'});
   const access=req.access,limitedMinister=!accessHasRole(access,'admin');
   if(limitedMinister&&!(accessHasRole(access,'minister')&&access.user?.id===event.ministerId&&event.type==='cult'&&!serviceExpired(event)))return res.status(403).json({error:'Você só pode organizar as músicas do culto em que está escalado como ministro de louvor.'});
