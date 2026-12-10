@@ -2373,3 +2373,15 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 
 /* Cargos com o mesmo padrão visual das funções e instrumentos. */
 .role-checks.instrument-checks > small{grid-column:1 / -1;margin-top:2px;color:var(--house-muted);font-size:12px;line-height:1.4}
+
+/* Reuniões e importação de áudio */
+.meeting-button{background:#7042a8!important;border-color:#7042a8!important;color:#fff!important}
+.meeting-button:hover{background:#5d338f!important;border-color:#5d338f!important}
+.service-event-card.event-meeting{border-left-color:#7042a8!important}
+.service-event-card.event-meeting .service-date-badge span,.service-event-card.event-meeting .service-card-copy h2{color:#7042a8!important}
+.service-meeting-description{margin:10px 0 0;color:#58646b;line-height:1.55}
+.import-audio-card .form-label{margin-top:14px}
+.import-audio-card select,.import-audio-card input{width:100%}
+.import-audio-card .primary-button{margin-top:14px}
+.import-audio-card #import-audio-feedback{min-height:18px;margin:10px 0 0;color:#647078;font-size:12px}
+@media(max-width:820px){.event-create-actions .meeting-button{order:-1}.service-meeting-description{font-size:14px}}
