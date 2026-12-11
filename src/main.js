@@ -1739,14 +1739,21 @@ function bindEvents() {
     }catch(error){button.disabled=false;showToast(error.message);}
   }));
   document.querySelectorAll('[data-service-chat-form]').forEach(form=>form.addEventListener('submit',async event=>{
-    event.preventDefault();const textarea=form.querySelector('textarea'),text=textarea?.value.trim();if(!text)return;
-    const submit=event.submitter;if(submit)submit.disabled=true;
+    event.preventDefault();const textarea=form.querySelector('textarea'),text=textarea?.value.trim();if(!text||form.dataset.sending==='true')return;
+    form.dataset.sending='true';
+    const submit=form.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
     try{
       const response=await fetch(`${form.dataset.serviceChatType==='meeting'?'/api/meetings/':'/api/services/'}${encodeURIComponent(form.dataset.serviceChatForm)}/messages`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
       const result=await apiResult(response,'O chat ainda não está disponível no servidor. Feche e abra novamente o aplicativo.');if(!response.ok)throw new Error(result.error);
       serviceEvents=serviceEvents.map(item=>String(item.id)===String(result.id)?result:item);openServiceId=String(result.id);serviceDetailTabs.set(String(result.id),'chat');render();
       requestAnimationFrame(()=>document.querySelector('.service-chat-messages')?.scrollTo({top:999999,behavior:'smooth'}));
-    }catch(error){if(submit)submit.disabled=false;showToast(error.message);}
+    }catch(error){showToast(error.message);}finally{delete form.dataset.sending;if(submit)submit.disabled=false;}
+  }));
+  document.querySelectorAll('[data-service-chat-form] textarea').forEach(textarea=>textarea.addEventListener('keydown',event=>{
+    if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){
+      event.preventDefault();
+      if(!event.repeat&&textarea.form.dataset.sending!=='true')textarea.form.requestSubmit();
+    }
   }));
   document.querySelectorAll('[data-refresh-service-chat]').forEach(button=>button.addEventListener('click',async()=>{
     button.disabled=true;try{await refreshServiceEvents();showToast('Conversa atualizada.');}catch(error){button.disabled=false;showToast(error.message);}

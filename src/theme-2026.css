@@ -2532,3 +2532,8 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 .import-audio-card #import-audio-search.has-selection{border-color:#007f7e!important;background:#e2f7f5!important;color:#20262b!important;font-weight:750}
 .import-audio-card #import-audio-search.has-selection:focus{border-color:#007f7e!important;box-shadow:0 0 0 3px rgba(0,127,126,.12)!important}
 .import-audio-card .audio-result-list{left:0;right:0;top:calc(100% + 6px);max-height:260px;overflow:auto}
+
+/* Reuniões: destaque roxo no chat, sem brilho verde-água. */
+.service-event-card.event-meeting .meeting-chat-bar,
+.service-event-card.event-meeting .service-chat-form .primary-button{background:#7952a3!important;border-color:#7952a3!important;color:#fff!important;box-shadow:none!important}
+.service-event-card.event-meeting .meeting-chat-bar span{color:#fff!important}
