@@ -1,4 +1,4 @@
-const CACHE = 'cifras-v95';
+const CACHE = 'cifras-v96';
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['/','/manifest.webmanifest'])));
   self.skipWaiting();
