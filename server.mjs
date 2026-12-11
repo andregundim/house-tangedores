@@ -408,6 +408,11 @@ app.patch('/api/admin/users/:id',requireAdmin,async(req,res)=>{
   res.json(publicUser(user));
 });
 
+app.get('/api/admin/notifications/clear-test-data',requireAdmin,async(req,res)=>{
+  const items=await readNotifications();
+  await writeNotifications([]);
+  res.json({cleared:items.length});
+});
 app.get('/api/notifications',requireMember,async(req,res)=>{
   const owner=actionOwner(req.access),items=await readNotifications();
   res.json(items.filter(item=>notificationVisible(item,req.access)).map(item=>({...item,read:Array.isArray(item.readBy)&&item.readBy.includes(owner)})));
