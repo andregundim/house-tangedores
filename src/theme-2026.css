@@ -2557,3 +2557,11 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 
 /* A lista só aparece quando a busca está aberta e possui resultados. */
 .import-page .audio-result-list[hidden]{display:none!important}
+
+/* Busca de áudio: campo reduzido e ações na mesma linha em telas largas. */
+@media(min-width:761px){
+  .import-page .import-audio-card .import-bar-controls{grid-template-columns:minmax(0,60%) auto auto;align-items:end}
+  .import-page .import-audio-card .import-inline-label{grid-column:1;min-width:0}
+  .import-page .import-audio-card .import-bar-controls .secondary-button,
+  .import-page .import-audio-card .import-bar-controls .primary-button{white-space:nowrap}
+}
