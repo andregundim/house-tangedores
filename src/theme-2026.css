@@ -2554,3 +2554,6 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 .import-page .import-audio-card .audio-result-item{min-height:42px;border-bottom:1px solid #edf0f1;border-radius:9px;padding:10px 12px;font-weight:650}
 .import-page .import-audio-card .audio-result-item:last-child{border-bottom:0}
 .import-page .import-audio-card #import-audio-search.has-selection{border-color:#007f7e!important;background:#e2f7f5!important}
+
+/* A lista só aparece quando a busca está aberta e possui resultados. */
+.import-page .audio-result-list[hidden]{display:none!important}
