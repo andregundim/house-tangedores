@@ -417,6 +417,11 @@ app.delete('/api/admin/users/:id',requireAdmin,async(req,res)=>{
   await addAudit(req.access,'delete','user',user.id,user.name,before,null);
   res.status(204).end();
 });
+app.get('/api/admin/notifications/clear-all-temporary',requireAdmin,async(req,res)=>{
+  const items=await readNotifications();
+  await writeNotifications([]);
+  res.json({cleared:items.length});
+});
 app.get('/api/notifications',requireMember,async(req,res)=>{
   const owner=actionOwner(req.access),items=await readNotifications();
   res.json(items.filter(item=>notificationVisible(item,req.access)).map(item=>({...item,read:Array.isArray(item.readBy)&&item.readBy.includes(owner)})));
