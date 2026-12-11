@@ -2537,3 +2537,8 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 .service-event-card.event-meeting .meeting-chat-bar,
 .service-event-card.event-meeting .service-chat-form .primary-button{background:#7952a3!important;border-color:#7952a3!important;color:#fff!important;box-shadow:none!important}
 .service-event-card.event-meeting .meeting-chat-bar span{color:#fff!important}
+
+/* Ações administrativas de cadastros */
+.danger-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid #c64e46;border-radius:12px;background:#c64e46;color:#fff;font:inherit;font-weight:750;cursor:pointer;box-shadow:0 8px 18px rgba(198,78,70,.16)}
+.danger-button:hover{background:#a83e38;border-color:#a83e38}.danger-button:disabled{opacity:.6;cursor:wait}
+.pending-registration-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.member-edit-actions{display:flex;align-items:center;gap:10px}.member-edit-actions>span{flex:1}

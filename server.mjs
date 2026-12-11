@@ -408,10 +408,14 @@ app.patch('/api/admin/users/:id',requireAdmin,async(req,res)=>{
   res.json(publicUser(user));
 });
 
-app.get('/api/admin/notifications/clear-test-data',requireAdmin,async(req,res)=>{
-  const items=await readNotifications();
-  await writeNotifications([]);
-  res.json({cleared:items.length});
+app.delete('/api/admin/users/:id',requireAdmin,async(req,res)=>{
+  const users=await readUsers(),index=users.findIndex(item=>item.id===req.params.id);
+  if(index<0)return res.status(404).json({error:'Usuário não encontrado.'});
+  const user=users[index];
+  if(user.id===req.access.user?.id)return res.status(400).json({error:'Você não pode excluir sua própria conta.'});
+  const before=publicUser(user);users.splice(index,1);await writeUsers(users);
+  await addAudit(req.access,'delete','user',user.id,user.name,before,null);
+  res.status(204).end();
 });
 app.get('/api/notifications',requireMember,async(req,res)=>{
   const owner=actionOwner(req.access),items=await readNotifications();
