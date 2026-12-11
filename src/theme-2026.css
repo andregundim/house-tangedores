@@ -2542,3 +2542,15 @@ html[data-theme] .lesson-quiz input{accent-color:#00aaa8!important}
 .danger-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid #c64e46;border-radius:12px;background:#c64e46;color:#fff;font:inherit;font-weight:750;cursor:pointer;box-shadow:0 8px 18px rgba(198,78,70,.16)}
 .danger-button:hover{background:#a83e38;border-color:#a83e38}.danger-button:disabled{opacity:.6;cursor:wait}
 .pending-registration-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.member-edit-actions{display:flex;align-items:center;gap:10px}.member-edit-actions>span{flex:1}
+
+/* Importação: campos arredondados e busca de áudio sempre disponível */
+.import-page .import-link-card .import-bar-controls .text-input,
+.import-page .import-audio-card #import-audio-search{min-height:44px;border:1px solid #c4d4de!important;border-radius:14px!important;background:#fff!important;color:#26323a!important;padding:0 14px;box-sizing:border-box;box-shadow:0 4px 12px rgba(32,38,43,.05)}
+.import-page .import-link-card .import-bar-controls .text-input:focus,
+.import-page .import-audio-card #import-audio-search:focus{outline:0;border-color:#00aaa8!important;box-shadow:0 0 0 3px rgba(0,170,168,.14)!important}
+.import-page .import-audio-card .audio-search-wrap{display:block!important;position:relative;min-width:0;width:100%}
+.import-page .import-audio-card .import-inline-label{min-width:0}
+.import-page .import-audio-card .audio-result-list{border-radius:14px;max-height:270px;padding:4px}
+.import-page .import-audio-card .audio-result-item{min-height:42px;border-bottom:1px solid #edf0f1;border-radius:9px;padding:10px 12px;font-weight:650}
+.import-page .import-audio-card .audio-result-item:last-child{border-bottom:0}
+.import-page .import-audio-card #import-audio-search.has-selection{border-color:#007f7e!important;background:#e2f7f5!important}
