@@ -508,7 +508,7 @@ function cleanActionData(data){
   data.events=data.events.map(event=>({
     ...event,
     id:String(event.id||randomUUID()),
-    type:['rehearsal','meeting'].includes(event.type)?event.type:'cult',
+    type:['meeting','reunion','reuniao','reunião'].includes(String(event.type||'').toLowerCase())?'meeting':event.type==='rehearsal'?'rehearsal':'cult',
     description:String(event.description||'').slice(0,2000),
     location:String(event.location||'').trim().slice(0,240),
     songIds:Array.isArray(event.songIds)?event.songIds.map(String):[],
@@ -719,7 +719,7 @@ app.post('/api/services',requireAdmin,async(req,res)=>{
   const serviceTime=serviceClock(req.body?.serviceTime)||(type==='rehearsal'?'19:30':'18:00'),rehearsalAt=type==='cult'?(serviceRehearsal(req.body?.rehearsalAt)||`${date}T16:30`):'';
   const event={id:randomUUID(),type,description:String(req.body?.description||'').trim().slice(0,2000),location,date,serviceTime,rehearsalAt,ministerId,songIds,songKeys,songCategories,assignments:{},attendance:{},messages:[],expiresAt,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
   try{await writeActions(data);}catch(error){console.error('service create failed',error);return res.status(500).json({error:'Não foi possível salvar o evento no banco de dados.'});}
-  try{await addNotification(type,type==='cult'?'Novo culto programado':type==='meeting'?'Nova reunião programada':'Novo ensaio programado',`${date} às ${serviceTime}`,event.id);}catch(error){console.error('service notification failed',error);}
+  try{await addNotification(type,type==='cult'?'Novo culto programado':type==='meeting'?'Nova reunião programada':'Novo ensaio programado',`${date} às ${serviceTime}`,event.id,null,'services',event.id);}catch(error){console.error('service notification failed',error);}
   try{await addAudit(req.access,'create','event',event.id,type==='cult'?'Culto':type==='meeting'?'Reunião':'Ensaio',null,event);}catch(error){console.error('service audit failed',error);}
   res.status(201).json(serviceEventForClient(event,users,req.access));
 });
@@ -741,6 +741,7 @@ app.patch('/api/services/:id',requireMember,async(req,res)=>{
   const serviceTime=limitedMinister?event.serviceTime:(req.body?.serviceTime===undefined?(serviceClock(event.serviceTime)||(type==='rehearsal'?'19:30':'18:00')):(serviceClock(req.body.serviceTime)||(type==='rehearsal'?'19:30':'18:00'))),rehearsalAt=limitedMinister?event.rehearsalAt:(type==='cult'?(req.body?.rehearsalAt===undefined?(event.rehearsalAt||`${date}T16:30`):(serviceRehearsal(req.body.rehearsalAt)||`${date}T16:30`)):'');
   Object.assign(event,{type:limitedMinister?event.type:type,description:limitedMinister?event.description:String(req.body?.description??event.description??'').trim().slice(0,2000),location,date,serviceTime,rehearsalAt,ministerId,songIds,songKeys,songCategories,expiresAt,updatedAt:new Date().toISOString()});await writeActions(data);
   await addAudit(req.access,'update','event',event.id,type==='cult'?'Culto':type==='meeting'?'Reunião':'Ensaio',before,event);
+  try{await addNotification('event-update',`${type==='cult'?'Culto':type==='meeting'?'Reunião':'Ensaio'} atualizado`,`${date} às ${serviceTime}`,event.id,null,'services',event.id);}catch(error){console.error('service update notification failed',error);}
   res.json(serviceEventForClient(event,users,req.access));
 });
 app.patch('/api/services/:id/assignment',requireMember,async(req,res)=>{
@@ -749,7 +750,7 @@ app.patch('/api/services/:id/assignment',requireMember,async(req,res)=>{
   if(!serviceSlots.includes(slot))return res.status(400).json({error:'Escolha uma função válida.'});
   const requestedId=decodeURIComponent(String(req.params.id||'')).trim();
   const data=cleanActionData(actionData(await readActions()));
-  const event=data.events.find(item=>String(item.id||'').trim()===requestedId);
+  const event=data.events.find(item=>[item.id,item.eventId,item.entityId,item.serviceId].some(value=>String(value||'').trim()===requestedId));
   if(!event)return res.status(404).json({error:'Culto não encontrado.'});
   if(serviceExpired(event))return res.status(409).json({error:'Este culto já foi encerrado e está disponível somente no histórico.'});
   const userId=req.access.user.id,current=event.assignments?.[slot]||'';
